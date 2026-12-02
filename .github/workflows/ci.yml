@@ -26,9 +26,9 @@ jobs:
 
   marketplace-validation:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
-      CLAUDE_CODE_VERSION: "2.1.316"
+      CLAUDE_CODE_VERSION: "2.1.334"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,3 +46,9 @@ jobs:
         # --profile directory also fails when the Claude plugin directory would
         # refuse a submission (e.g. missing README, unusable MCP or hooks file).
         run: claude plugin validate . --strict --profile directory
+
+      - name: Build and validate the Claude plugin directory package
+        # The Claude plugin directory reads the root of the claude-plugin
+        # branch, which the claude-plugin workflow publishes from main. Build
+        # the same package here so every PR gets the directory checks.
+        run: bash scripts/claude_plugin.sh --validate "$RUNNER_TEMP/claude-plugin"

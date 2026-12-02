@@ -106,6 +106,13 @@ task eval:judge -- --skill docker-sandboxes-lifecycle --prompt 1
 ### Requirements
 
 - Claude Code CLI (`claude`) or Codex CLI (`codex`)
+- For Claude evals, the pinned Python dependencies in `scripts/requirements.txt`
+  (PyYAML). Claude evals build the Claude plugin directory package with
+  `scripts/claude_plugin.py` into their own `dist/claude-plugin-eval-*` folder,
+  removed after the run unless `--keep` is set, and install its skills. `task
+  eval:judge` installs the dependencies into `.venv`; for direct runs, use
+  `python3 -m pip install --require-hashes -r scripts/requirements.txt` in a
+  virtual environment.
 - A Docker AI Gateway token, used by both agents and the LLM judge (no
   `ANTHROPIC_API_KEY` needed). It is taken from, in order:
   1. Docker Hub credentials `DOCKERPUBLICBOT_USERNAME`/`DOCKERPUBLICBOT_READ_PAT`

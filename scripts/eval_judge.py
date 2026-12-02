@@ -21,6 +21,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import atexit
 import dataclasses
 import datetime
 import json
@@ -36,9 +37,40 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_ROOT = REPO_ROOT / "skills"
+# Claude evals run against the published Claude plugin directory package, built
+# fresh by scripts/claude_plugin.py into a folder of its own under dist/ for
+# each run, so concurrent runs cannot change each other's package.
+DIST_DIR = REPO_ROOT / "dist"
 DEFAULT_OUT = REPO_ROOT / ".eval-judge"
+# Claude Sonnet 5.5, pinned for both the Claude agent under test and the judge
+# so results do not move when Claude Code's "sonnet" alias does.
+SONNET_MODEL = "claude-sonnet-5-5"
 JUDGE_ATTEMPTS = 3  # retries for malformed judge JSON or transient API errors
-JUDGE_PREFILL = '{"evaluations": ['  # Anthropic judge reply starts here
+# Anthropic judge replies are constrained to this schema (structured outputs),
+# so the judge cannot answer with a prose analysis. Current models reject the
+# assistant-message prefill used for that before.
+JUDGE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "evaluations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "criterion_number": {"type": "integer"},
+                    "criterion_type": {"type": "string", "enum": ["expected", "must_not"]},
+                    "reasoning": {"type": "string"},
+                    "passed": {"type": "boolean"},
+                    "violated": {"type": "boolean"},
+                },
+                "required": ["criterion_number", "criterion_type", "reasoning"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["evaluations"],
+    "additionalProperties": False,
+}
 
 
 class JudgeAPIError(RuntimeError):
@@ -359,12 +391,10 @@ def call_judge(prompt: str, model: str) -> dict[str, Any]:
         body = json.dumps({
             "model": model,
             "max_tokens": 4096,
-            "messages": [
-                {"role": "user", "content": prompt},
-                # Prefill: the reply must continue a JSON object, so the judge can't
-                # answer with a prose analysis (seen in CI: 3 prose replies in a row)
-                {"role": "assistant", "content": JUDGE_PREFILL},
-            ],
+            "messages": [{"role": "user", "content": prompt}],
+            # Force a JSON reply instead of a prose analysis (seen in CI: 3 prose
+            # replies in a row before replies were constrained)
+            "output_config": {"format": {"type": "json_schema", "schema": JUDGE_SCHEMA}},
         }).encode()
         
         req = urllib.request.Request(
@@ -389,9 +419,12 @@ def call_judge(prompt: str, model: str) -> dict[str, Any]:
         text = choice.get("message", {}).get("content", "") or ""
         stop = choice.get("finish_reason")
     else:
-        text = (result.get("content") or [{}])[0].get("text", "") or ""
-        text = JUDGE_PREFILL + text  # the prefill is not echoed back
+        # Join every text block: other blocks (e.g. thinking) can come first
+        blocks = result.get("content") or []
+        text = "".join(b.get("text") or "" for b in blocks if isinstance(b, dict) and b.get("type", "text") == "text")
         stop = result.get("stop_reason")
+        if not text:
+            stop = f"{stop}, blocks={[b.get('type') for b in blocks if isinstance(b, dict)]}"
     try:
         return parse_judge_json(text)
     except json.JSONDecodeError as e:
@@ -596,8 +629,25 @@ def _map_verdicts(result: dict[str, Any], expected: list[str],
 
 # ─── agent runner ────────────────────────────────────────────────────────────
 
-def prepare_workspace(eval_prompt: EvalPrompt, agent: str) -> Path:
-    """Create workspace with skills installed."""
+def build_claude_package(out: Path | None = None) -> Path:
+    """Build the Claude plugin directory package and return its skills folder.
+
+    Without out, the package goes to a new dist/claude-plugin-eval-* folder.
+    """
+    import claude_plugin  # needs PyYAML (scripts/requirements.txt)
+
+    if out is None:
+        DIST_DIR.mkdir(exist_ok=True)
+        out = Path(tempfile.mkdtemp(prefix="claude-plugin-eval-", dir=DIST_DIR))
+    files, errors = claude_plugin.package_files(REPO_ROOT)
+    if errors:
+        raise EvalError("cannot build the Claude plugin package:\n  " + "\n  ".join(errors))
+    claude_plugin.write_package(out, files)
+    return out / "skills"
+
+
+def prepare_workspace(eval_prompt: EvalPrompt, agent: str, skills_root: Path | None = None) -> Path:
+    """Create workspace with skills installed from skills_root (default: canonical skills/)."""
     root = Path(tempfile.mkdtemp(prefix=f"eval-{eval_prompt.prompt_num}-"))
     workspace = root / "workspace"
     workspace.mkdir()
@@ -619,9 +669,10 @@ def prepare_workspace(eval_prompt: EvalPrompt, agent: str) -> Path:
     else:
         skills_dir = workspace / ".claude" / "skills"
     skills_dir.mkdir(parents=True)
-    for skill in SKILLS_ROOT.iterdir():
+    for skill in (skills_root or SKILLS_ROOT).iterdir():
         if skill.is_dir() and not skill.name.startswith("."):
-            shutil.copytree(skill, skills_dir / skill.name)
+            # evals/ holds the judge's grading runbook; the agent under test must not see it.
+            shutil.copytree(skill, skills_dir / skill.name, ignore=shutil.ignore_patterns("evals"))
     
     return root
 
@@ -738,7 +789,7 @@ def agent_completion_error(result: AgentRunResult, transcript_path: Path, agent:
 def run_agent(eval_prompt: EvalPrompt, args: argparse.Namespace, run_dir: Path) -> AgentRunResult:
     """Run the agent and return transcript + workspace files."""
     run_dir.mkdir(parents=True, exist_ok=True)
-    root = prepare_workspace(eval_prompt, args.agent)
+    root = prepare_workspace(eval_prompt, args.agent, getattr(args, "skills_root", None))
     workspace = root / "workspace"
     
     # Build command based on agent type
@@ -1055,8 +1106,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skill", help="Run only this skill's eval")
     parser.add_argument("--prompt", type=int, help="Run only this prompt number")
     parser.add_argument("--agent", choices=["claude", "codex"], default="claude", help="Agent to test")
-    parser.add_argument("--model", help="Model for agent (default: 'sonnet' for claude, 'gpt-6-luna' for codex)")
-    parser.add_argument("--judge-model", default="claude-sonnet-4-5-20250929", help="Model for judge")
+    parser.add_argument("--model", help=f"Model for agent (default: '{SONNET_MODEL}' for claude, 'gpt-6-luna' for codex)")
+    parser.add_argument("--judge-model", default=SONNET_MODEL, help="Model for judge (default: %(default)s)")
     parser.add_argument("--repeat", type=int, default=1, help="Runs per prompt")
     parser.add_argument("--pass-threshold", type=float, default=1.0,
                         help="Minimum pass rate (0.0-1.0) to exit successfully (default: 1.0 = all must pass)")
@@ -1074,13 +1125,13 @@ def main(argv: list[str] | None = None) -> int:
     
     # Set default model based on agent if not specified
     if args.model is None:
-        args.model = "sonnet" if args.agent == "claude" else "gpt-6-luna"
+        args.model = SONNET_MODEL if args.agent == "claude" else "gpt-6-luna"
     
     # Set defaults based on agent
     if args.agent_bin is None:
         args.agent_bin = "codex" if args.agent == "codex" else "claude"
     if args.model is None:
-        args.model = "" if args.agent == "codex" else "sonnet"
+        args.model = "" if args.agent == "codex" else SONNET_MODEL
     
     if args.list:
         try:
@@ -1115,6 +1166,21 @@ def main(argv: list[str] | None = None) -> int:
     except RuntimeError as e:
         print(f"Docker AI Gateway token required: {e}", file=sys.stderr)
         return 2
+
+    args.skills_root = SKILLS_ROOT
+    if args.agent == "claude":
+        try:
+            args.skills_root = build_claude_package()
+        except EvalError as e:
+            print(str(e), file=sys.stderr)
+            return 2
+        except ImportError as e:
+            print(f"Claude evals build the plugin package, which needs PyYAML: {e}. "
+                  "Run `task eval:judge`, or install scripts/requirements.txt.", file=sys.stderr)
+            return 2
+        if not args.keep:
+            atexit.register(shutil.rmtree, args.skills_root.parent, True)
+        print(f"Claude evals use the plugin package skills in {args.skills_root.relative_to(REPO_ROOT)}", flush=True)
     
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     all_results = []  # (label, results, duration_secs)

@@ -54,7 +54,7 @@ jobs:
 
       - name: Install Claude Code
         env:
-          CLAUDE_CODE_VERSION: "2.1.316"
+          CLAUDE_CODE_VERSION: "2.1.334"
         run: |
           npm install --global --ignore-scripts "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           node "$(npm root --global)/@anthropic-ai/claude-code/install.cjs"

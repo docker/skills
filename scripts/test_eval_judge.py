@@ -59,6 +59,16 @@ sbx prune --dry-run
 """
 
 
+class ModelDefaultTests(unittest.TestCase):
+    def test_claude_agent_and_judge_use_sonnet_5_5(self):
+        self.assertEqual(eval_judge.SONNET_MODEL, "claude-sonnet-5-5")
+        workflow = (Path(eval_judge.REPO_ROOT) / ".github/workflows/skill-evals.yml").read_text()
+        self.assertIn("INPUT_MODEL: ${{ inputs.model || 'claude-sonnet-5-5' }}", workflow)
+        source = Path(eval_judge.__file__).read_text()
+        self.assertIn('parser.add_argument("--judge-model", default=SONNET_MODEL', source)
+        self.assertNotIn("sonnet-4", source)
+
+
 class ParseEvalMarkdownTests(unittest.TestCase):
     def setUp(self):
         self.tmpfile = tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False)
@@ -445,6 +455,47 @@ class FixtureTests(unittest.TestCase):
         self.addCleanup(eval_judge.shutil.rmtree, root, True)
         self.assertTrue((root / "workspace" / "README.md").exists())
 
+    def test_each_run_builds_its_own_package_under_dist(self):
+        from unittest import mock
+        dist = Path(tempfile.mkdtemp())
+        self.addCleanup(eval_judge.shutil.rmtree, dist, True)
+        with mock.patch.object(eval_judge, "DIST_DIR", dist):
+            first = eval_judge.build_claude_package()
+            second = eval_judge.build_claude_package()
+        self.assertNotEqual(first, second)
+        for skills_root in (first, second):
+            self.assertEqual(skills_root.parent.parent, dist)
+            self.assertTrue(skills_root.parent.name.startswith("claude-plugin-eval-"))
+            self.assertTrue((skills_root / "docker-docs" / "SKILL.md").is_file())
+
+    def test_claude_workspace_uses_the_plugin_package_skills(self):
+        out = Path(tempfile.mkdtemp()) / "claude-plugin"
+        self.addCleanup(eval_judge.shutil.rmtree, out.parent, True)
+        skills_root = eval_judge.build_claude_package(out)
+        self.assertEqual(skills_root, out / "skills")
+        self.assertTrue((out / ".claude-plugin" / "plugin.json").is_file())
+
+        root = eval_judge.prepare_workspace(self._parse(""), "claude", skills_root)
+        self.addCleanup(eval_judge.shutil.rmtree, root, True)
+        installed = root / "workspace" / ".claude" / "skills"
+        build = installed / "docker-build-strategies"
+        self.assertTrue((build / "assets" / "Dockerfile.go.txt").is_file())
+        self.assertFalse((build / "assets" / "Dockerfile.go").exists())
+        # The package leaves out grading runbooks, scripts, and Codex metadata.
+        for skill in installed.iterdir():
+            for excluded in ("evals", "scripts", "agents"):
+                self.assertFalse((skill / excluded).exists(), f"{skill.name}/{excluded}")
+
+    def test_codex_workspace_keeps_canonical_skills_without_grading_runbooks(self):
+        root = eval_judge.prepare_workspace(self._parse(""), "codex")
+        self.addCleanup(eval_judge.shutil.rmtree, root, True)
+        installed = root / "workspace" / ".agents" / "skills"
+        build = installed / "docker-build-strategies"
+        self.assertTrue((build / "assets" / "Dockerfile.go").is_file())
+        self.assertTrue((build / "scripts" / "verify-build.sh").is_file())
+        for skill in installed.iterdir():
+            self.assertFalse((skill / "evals").exists(), skill.name)
+
 
 class RegradeTests(unittest.TestCase):
     def _run_dir(self, previous_report):
@@ -792,9 +843,9 @@ class JudgeRetryTests(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", return_value=resp), \
              mock.patch.dict(eval_judge.os.environ, {"DOCKER_GATEWAY_TOKEN": "t"}):
             with self.assertRaises(json.JSONDecodeError) as ctx:
-                eval_judge.call_judge("p", "claude-sonnet-4-5")
+                eval_judge.call_judge("p", "claude-sonnet-5-5")
         self.assertIn("stop_reason=max_tokens", str(ctx.exception))
-        self.assertIn(f"reply_chars={len(eval_judge.JUDGE_PREFILL)}", str(ctx.exception))
+        self.assertIn("reply_chars=0", str(ctx.exception))
 
     def _capture_request(self, model, reply):
         import io, json
@@ -809,18 +860,43 @@ class JudgeRetryTests(unittest.TestCase):
         return json.loads(m.call_args.args[0].data), parsed
 
     def test_claude_judge_uses_gateway_anthropic_endpoint(self):
-        reply = {"content": [{"text": ']}'}], "stop_reason": "end_turn"}
-        self._capture_request("claude-sonnet-4-5", reply)
+        reply = {"content": [{"text": '{"evaluations": []}'}], "stop_reason": "end_turn"}
+        self._capture_request("claude-sonnet-5-5", reply)
         self.assertEqual(self.last_request.full_url, f"{eval_judge.GATEWAY_ANTHROPIC_URL}/v1/messages")
         self.assertEqual(self.last_request.get_header("Authorization"), "Bearer t")
         self.assertIsNone(self.last_request.get_header("X-api-key"))
 
-    def test_anthropic_request_prefills_json_and_reply_is_completed(self):
-        reply = {"content": [{"text": '{"criterion_number": 1, "criterion_type": "expected", "passed": true}]}'}],
+    def test_anthropic_reply_text_is_read_from_all_text_blocks(self):
+        reply = {"content": [{"type": "thinking", "thinking": "hmm"},
+                             {"type": "text", "text": '{"evaluations": [{"criterion_number": 1, '},
+                             {"type": "text", "text": '"criterion_type": "expected", "reasoning": "r", "passed": true}]}'}],
                  "stop_reason": "end_turn"}
-        body, parsed = self._capture_request("claude-sonnet-4-5", reply)
-        self.assertEqual(body["messages"][-1], {"role": "assistant", "content": eval_judge.JUDGE_PREFILL})
+        _, parsed = self._capture_request("claude-sonnet-5-5", reply)
         self.assertEqual(parsed["evaluations"][0]["passed"], True)
+
+    def test_empty_anthropic_reply_error_names_the_blocks(self):
+        import json
+        reply = {"content": [{"type": "thinking", "thinking": "hmm"}], "stop_reason": "end_turn"}
+        with self.assertRaises(json.JSONDecodeError) as ctx:
+            self._capture_request("claude-sonnet-5-5", reply)
+        self.assertIn("blocks=['thinking']", str(ctx.exception))
+
+    def test_anthropic_request_constrains_reply_to_schema_without_prefill(self):
+        reply = {"content": [{"text": '{"evaluations": [{"criterion_number": 1, "criterion_type": "expected", '
+                                     '"reasoning": "r", "passed": true}]}'}],
+                 "stop_reason": "end_turn"}
+        body, parsed = self._capture_request("claude-sonnet-5-5", reply)
+        # Current models reject an assistant prefill: the conversation must end with the user
+        self.assertEqual([m["role"] for m in body["messages"]], ["user"])
+        self.assertEqual(body["output_config"], {"format": {"type": "json_schema", "schema": eval_judge.JUDGE_SCHEMA}})
+        self.assertEqual(parsed["evaluations"][0]["passed"], True)
+
+    def test_judge_schema_accepts_both_verdict_kinds(self):
+        item = eval_judge.JUDGE_SCHEMA["properties"]["evaluations"]["items"]
+        self.assertEqual(set(item["properties"]), {"criterion_number", "criterion_type", "reasoning", "passed", "violated"})
+        self.assertEqual(item["properties"]["criterion_type"]["enum"], ["expected", "must_not"])
+        self.assertFalse(item["additionalProperties"])
+        self.assertFalse(eval_judge.JUDGE_SCHEMA["additionalProperties"])
 
     def test_gateway_request_asks_for_json_object(self):
         reply = {"choices": [{"message": {"content": '{"evaluations": []}'}, "finish_reason": "stop"}]}

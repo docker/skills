@@ -1,0 +1,92 @@
+name: Claude plugin
+
+# Publishes the Claude plugin directory package to the root of the
+# claude-plugin branch, which the Claude plugin directory scans. The package is
+# built from skills/ by scripts/claude_plugin.py on every push to main; main
+# itself never has to follow the directory's file rules. A new commit is pushed
+# only when the package content changes, and the directory republishes only
+# when its version does.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-plugin
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Manual dispatches from another branch must not replace the published package.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the claude-plugin branch
+    env:
+      CLAUDE_CODE_VERSION: "2.1.334"
+      PLUGIN_BRANCH: claude-plugin
+      SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Claude Code
+        run: |
+          npm install --global --ignore-scripts "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          node "$(npm root --global)/@anthropic-ai/claude-code/install.cjs"
+
+      - name: Check out the plugin branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/claude-plugin"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          if git -c http.extraheader="$auth" ls-remote --exit-code --heads "$url" "$PLUGIN_BRANCH" >/dev/null; then
+            git -c http.extraheader="$auth" clone --quiet --depth 1 --branch "$PLUGIN_BRANCH" "$url" "$out"
+          else
+            echo "Branch $PLUGIN_BRANCH does not exist yet; it will be created"
+            git init --quiet --initial-branch "$PLUGIN_BRANCH" "$out"
+            git -C "$out" remote add origin "$url"
+          fi
+
+      - name: Build and validate the package
+        # Fails before anything is pushed if the directory checks would refuse it.
+        run: bash scripts/claude_plugin.sh --validate "$RUNNER_TEMP/claude-plugin"
+
+      - name: Commit and push when the package changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/claude-plugin"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          # Only the current tip of main is published: a re-run of an older run, or
+          # a run whose commit main has moved past, leaves it to the newer run.
+          main_sha="$(git -c http.extraheader="$auth" ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)"
+          if [[ "$main_sha" != "$SOURCE_SHA" ]]; then
+            echo "main is at $main_sha, not $SOURCE_SHA; not publishing an outdated package"
+            exit 0
+          fi
+          git add --all
+          if git diff --cached --quiet; then
+            echo "Claude plugin package is unchanged; nothing to publish"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet \
+            -m "Publish Claude plugin from ${SOURCE_SHA::12}" \
+            -m "Built by scripts/claude_plugin.py from https://github.com/$GITHUB_REPOSITORY/commit/$SOURCE_SHA"
+          git -c http.extraheader="$auth" push --quiet origin "HEAD:refs/heads/$PLUGIN_BRANCH"
+          git log -1 --stat --format='Pushed %H to '"$PLUGIN_BRANCH"

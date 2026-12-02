@@ -55,6 +55,9 @@ are required; validation runs in pinned container images.
 - `task images:check`: opt-in live public image tag and linux/amd64 plus
   linux/arm64 check; it does not run in offline `task ci`.
 - `task catalog`: regenerate all files derived from `catalog.yaml`.
+- `task claude:build` / `task claude:validate`: build the Claude plugin
+  directory package into `dist/claude-plugin` and validate it as the directory
+  reads it (`validate` needs `claude` on PATH).
 - `task catalog:check`: verify generated catalog files are current without
   changing them.
 - `task release:prepare VERSION=X.Y.Z`: validate a strictly increasing
@@ -86,6 +89,12 @@ Keep these repository-wide contracts intact:
   secret, unsafe-command, insecure-URL, symlink, file-mode, and file-size checks.
 - Discovery symlinks resolve to `skills/`, and `CLAUDE.md` resolves to
   `AGENTS.md`.
+- The Claude plugin directory reads only the package that
+  `scripts/claude_plugin.py` builds and the `Claude plugin` workflow publishes
+  to the root of the `claude-plugin` branch. Keep its file rules in that
+  builder rather than constraining `skills/` or the repository. The package
+  omits `evals/` and `scripts/`, so a skill that mentions a script also
+  documents the commands to run without it. Never edit that branch by hand.
 - Files under `references/`, `assets/`, `checks/`, and `scripts/` are referenced
   from that skill's `SKILL.md`; referenced files exist.
 - Compose YAML assets under `skills/*/assets/` parse cleanly and avoid literal
