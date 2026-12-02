@@ -27,6 +27,15 @@ for distribution releases.
 
 ### Fixed
 
+- Live Claude evals now run against the Claude plugin directory package,
+  built fresh into `dist/claude-plugin`, instead of the canonical skills. Claude
+  and Codex eval workspaces no longer include the skills' `evals/` grading
+  runbooks, which the agent under test could read.
+- Live evals now pin Claude Sonnet 5.5 (`claude-sonnet-5-5`) for both the
+  Claude agent under test and the LLM judge, replacing the `sonnet` alias and
+  Claude Sonnet 4.5. The judge constrains its reply with a JSON schema
+  (structured outputs) instead of an assistant-message prefill, which Sonnet
+  5.5 rejects.
 - Live skill eval cleanup no longer treats a failed resource listing as empty,
   and force-removes only resources created during the run that the agent's
   own CLI calls named or the scenario declares in `cleanup.owned_names`, so a
@@ -50,6 +59,24 @@ for distribution releases.
 
 ### Changed
 
+- The Claude plugin directory now reads a package published to the root of the
+  `claude-plugin` branch instead of this whole repository, whose tooling its
+  file policy refuses. `scripts/claude_plugin.py` (`task claude:build`) builds
+  the package from `skills/`: it leaves out `evals/`, `scripts/`, and Codex
+  `agents/` metadata, adds a `.txt` suffix to asset templates such as
+  `Dockerfile.go` and `compose-dev.yaml`, declares the Docker docs MCP server
+  inline, and generates a README. CI validates the package on every pull
+  request, and the `Claude plugin` workflow pushes it from `main` when it
+  changes. The `docker/skills` marketplace and other distributions are
+  unchanged.
+- `docker-sandboxes-network-credentials` 0.1.2, `docker-agent-deploy` 0.1.2,
+  `docker-build-strategies` 0.1.4, and `docker-project-foundations` 0.2.4
+  examples use placeholders such as `YOUR_REGISTRY_TOKEN` and
+  `<path-to-.npmrc>` instead of reading credentials from the user's
+  environment, home directory, or other CLIs.
+- `docker-build-strategies`, `docker-compose-patterns` 0.1.4,
+  `docker-project-foundations`, and `docker-sandboxes-kits` 1.0.5 say what to
+  run when their bundled script is not installed.
 - The plugin icon is now the new Docker logo: the black whale on a #6172FF
   tile, which reads on light and dark backgrounds.
 - `docker-sandboxes-kits` 1.0.4 now owns referencing, configuring, and pinning a

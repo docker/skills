@@ -38,6 +38,16 @@ tasks:
     cmds:
       - docker run --rm -v "{{.ROOT_DIR}}:/work" -w /work python@sha256:739e7213785e88c0f702dcdc12c0973afcbd606dbf021a589cab77d6b00b579d sh -c "pip install -q --require-hashes -r scripts/requirements.txt && python3 scripts/render_catalog.py --check"
 
+  claude:build:
+    desc: Build the Claude plugin directory package from skills/ into dist/claude-plugin
+    cmds:
+      - bash scripts/claude_plugin.sh dist/claude-plugin
+
+  claude:validate:
+    desc: Build the Claude plugin directory package and validate it as the directory reads it (needs claude on PATH)
+    cmds:
+      - bash scripts/claude_plugin.sh --validate dist/claude-plugin
+
   release:prepare:
     desc: Prepare the catalog, generated files, and changelog for a distribution release
     requires:

@@ -60,3 +60,4 @@ tests
 **/.DS_Store
 Dockerfile
 .dockerignore
+dist

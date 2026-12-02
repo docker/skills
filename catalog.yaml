@@ -116,17 +116,17 @@ skills:
   - id: docker-project-foundations
     product: docker-build
     path: skills/docker-project-foundations
-    version: 0.2.3
+    version: 0.2.4
     status: stable
   - id: docker-build-strategies
     product: docker-build
     path: skills/docker-build-strategies
-    version: 0.1.3
+    version: 0.1.4
     status: stable
   - id: docker-compose-patterns
     product: docker-compose
     path: skills/docker-compose-patterns
-    version: 0.1.3
+    version: 0.1.4
     status: stable
   - id: docker-sandboxes-lifecycle
     product: docker-sandboxes
@@ -136,12 +136,12 @@ skills:
   - id: docker-sandboxes-network-credentials
     product: docker-sandboxes
     path: skills/docker-sandboxes-network-credentials
-    version: 0.1.1
+    version: 0.1.2
     status: stable
   - id: docker-sandboxes-kits
     product: docker-sandboxes
     path: skills/docker-sandboxes-kits
-    version: 1.0.4
+    version: 1.0.5
     status: experimental
   - id: docker-agent-config
     product: docker-agent
@@ -156,7 +156,7 @@ skills:
   - id: docker-agent-deploy
     product: docker-agent
     path: skills/docker-agent-deploy
-    version: 0.1.1
+    version: 0.1.2
     status: stable
   - id: docker-docs
     product: all

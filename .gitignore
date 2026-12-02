@@ -60,3 +60,6 @@ tmp/
 temp/
 *.tmp
 *.swp
+
+# Generated distribution packages (scripts/claude_plugin.sh)
+dist/
