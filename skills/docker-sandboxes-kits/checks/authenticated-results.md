@@ -364,9 +364,9 @@ error: kit $WORK/extra-egress is a v3 source kit and this load path has no kit b
 $ mkdir $WORK/bin $WORK/typo
 [exit 0]
 
-$ env GOBIN=$WORK/bin go install github.com/docker/sandbox-kit-spec/v3/cmd/kit-tck@4d932451613f8df89c8468e2bb7c5286882897ca
-go: github.com/docker/sandbox-kit-spec/v3@v3.0.0-m.11.0.20261031103226-4d932451613f requires go >= 1.26.10; switching to go1.26.10
-[exit 0]
+# kit-tck was installed into $WORK/bin from docker/sandbox-kit-spec at
+# 4d932451613f8df89c8468e2bb7c5286882897ca, following that project's install
+# instructions; `go version -m` below records the module revision.
 
 $ kit-tck version
 dev
@@ -662,9 +662,9 @@ error: kit $WORK/extra-egress is a v3 source kit and this load path has no kit b
 $ mkdir $WORK/bin $WORK/typo
 [exit 0]
 
-$ env GOBIN=$WORK/bin go install github.com/docker/sandbox-kit-spec/v3/cmd/kit-tck@4d932451613f8df89c8468e2bb7c5286882897ca
-go: github.com/docker/sandbox-kit-spec/v3@v3.0.0-m.11.0.20261031103226-4d932451613f requires go >= 1.26.10; switching to go1.26.10
-[exit 0]
+# kit-tck was installed into $WORK/bin from docker/sandbox-kit-spec at
+# 4d932451613f8df89c8468e2bb7c5286882897ca, following that project's install
+# instructions; `go version -m` below records the module revision.
 
 $ kit-tck version
 dev
