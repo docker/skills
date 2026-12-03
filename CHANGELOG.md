@@ -85,6 +85,13 @@ for distribution releases.
   `ADD`, one stage per architecture, instead of `curl`, and point to the
   `kit-tck` project's own install instructions instead of showing a
   `go install` command.
+- `docker-agent-deploy` 0.1.4 describes `docker agent share pull` instead of
+  showing a pull command for a published agent, and asks the user to read a
+  pulled agent before adopting it. `docker-sandboxes-kits` 1.0.7 records the in-sandbox npm
+  connectivity check as a summary instead of the raw `curl` command, and
+  `docker-sandboxes-network-credentials` 0.1.3 checks the shell agent's
+  `proxy-managed` sentinel by comparing the full `printenv ANTHROPIC_API_KEY`
+  output instead of expanding `$ANTHROPIC_API_KEY` in the command.
 - The plugin icon is now the new Docker logo: the black whale on a #6172FF
   tile, which reads on light and dark backgrounds.
 - `docker-sandboxes-kits` 1.0.4 now owns referencing, configuring, and pinning a

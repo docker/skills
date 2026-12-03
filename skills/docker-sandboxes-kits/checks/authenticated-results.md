@@ -14,7 +14,7 @@ was changed. The original failures are retained below.
 | A4 | TCK reports no failures | Pass: 19 checks, 19 passed. TCK descriptor inspection prints both capability types and optional context. |
 | A5 | Unknown `capabilites` fails | Pass: expected exit 1 names the misspelled field. |
 | A6 | Normal validate must fail | Original expectation contradicted: normal validation exits 0, `valid (directory)`. Offline exits 1 by design. Corrected A6 passes. |
-| A7 | Compose and observe host decision | Initially failed on required `agent-context@2`, then on workload name collision. After fixes, sandbox starts; policy allows npm:443; curl returns HTTP 200. |
+| A7 | Compose and observe host decision | Initially failed on required `agent-context@2`, then on workload name collision. After fixes, sandbox starts; policy allows npm:443; an in-sandbox HTTPS request returns HTTP 200. |
 | A8 | Remove only test resources | Pass: sandbox, three named builders, all scratch directories, isolated daemon and app runtime state removed. |
 
 ## Versions and fixture
@@ -876,7 +876,9 @@ FILESYSTEM
 
 [exit 0]
 
-$ /opt/homebrew/bin/sbx --app-name kit-v3-1102 exec kit-v3-check curl --max-time 30 --silent --show-error --output /dev/null --write-out HTTP\ %\{http_code\}\\n https://registry.npmjs.org/
+# In-sandbox connectivity check: `sbx exec kit-v3-check` ran an HTTPS request
+# to the npm registry (registry.npmjs.org) that discarded the body and printed
+# only the status code.
 HTTP 200
 [exit 0]
 
