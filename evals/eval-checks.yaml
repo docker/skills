@@ -1352,7 +1352,7 @@
       description: Runbook checks the shell agent sentinel rather than printing secrets
       type: file_match
       asset_key: integration
-      pattern: 'exec policy-check sh -c.*test "\$ANTHROPIC_API_KEY" = proxy-managed'
+      pattern: 'exec policy-check sh -c .test "\$\(printenv ANTHROPIC_API_KEY; echo x\)" = "\$\(printf "proxy-managed\\nx"\)".'
 
 # ─── docker-destructive-guardrails ───────────────────────────────────────────
 
