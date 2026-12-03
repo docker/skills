@@ -30,8 +30,10 @@ Where each part went:
 Changes made while adapting (not source behavior):
 
 - The workload recipe's `ENTRYPOINT` no longer carries a permission-bypass
-  flag, and a checksum-pinning note was added.
-- `kit-tck` installation is described as pinned rather than `@latest`.
+  flag, and the recipes fetch the tool with a checksum-pinned `ADD` instead
+  of `curl`.
+- `kit-tck` installation is described as pinned rather than `@latest`, with
+  the install command left to the source's own instructions.
 - Approval, scratch-namespace, and inverse-operation (cleanup) guidance was
   added around registry pushes, builders, test sandboxes, and local images.
 - References to source-repository paths (`examples/...`, the `migrate-kit-to-v3`
