@@ -77,6 +77,14 @@ for distribution releases.
 - `docker-build-strategies`, `docker-compose-patterns` 0.1.4,
   `docker-project-foundations`, and `docker-sandboxes-kits` 1.0.5 say what to
   run when their bundled script is not installed.
+- `docker-agent-deploy` 0.1.3 has the user pass `GITHUB_TOKEN` to
+  `docker agent eval` through an env file they create (`--env-from-file`)
+  instead of forwarding it from their environment, and pulls other people's
+  agents by digest, reviewing them before running.
+- `docker-sandboxes-kits` 1.0.6 recipes fetch the tool with a checksum-pinned
+  `ADD`, one stage per architecture, instead of `curl`, and point to the
+  `kit-tck` project's own install instructions instead of showing a
+  `go install` command.
 - The plugin icon is now the new Docker logo: the black whale on a #6172FF
   tile, which reads on light and dark backgrounds.
 - `docker-sandboxes-kits` 1.0.4 now owns referencing, configuring, and pinning a
