@@ -262,7 +262,7 @@ operator sign-in to an isolated app; no Sandboxes code change was needed.
 - Corrected A3/A4/A5 pass again: 19 TCK checks, raw descriptor inspection,
   and explicit rejection of `capabilites`.
 - Corrected A7 starts the composed sandbox, policy check allows npm:443,
-  and an in-sandbox curl returns HTTP 200. The kit descriptor is present at
+  and an in-sandbox HTTPS request returns HTTP 200. The kit descriptor is present at
   `/usr/share/sandbox/kit/extra-egress/kit.yaml`; exec runs as uid 1000.
 - This tests the observed host policy, not whether the mixin alone added
   access: the host also permits package registries. Optional context delivery

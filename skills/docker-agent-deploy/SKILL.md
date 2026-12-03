@@ -65,10 +65,11 @@ Do not use this skill when:
   registry, same `docker login` auth:
   ```bash
   docker agent share push ./agent.yaml docker.io/username/my-agent:latest
-  docker agent share pull docker.io/username/my-agent@sha256:<digest>
   ```
-  Pull someone else's agent by digest, not by a mutable tag, and review the
-  pulled config (models, toolsets, MCP servers, commands) before running it.
+  `docker agent share pull` takes the same kind of reference. For someone
+  else's agent, use a digest (`name@sha256:...`) rather than a mutable tag.
+  A pulled config is code from its publisher (models, toolsets, MCP servers,
+  commands): have the user read it before adopting it.
 - `instruction_file` contents are inlined into the pushed artifact
   automatically, so a published agent stays self-contained — you do not need
   to bundle the referenced files separately.
