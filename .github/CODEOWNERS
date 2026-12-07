@@ -1,26 +1,34 @@
 # Rules are evaluated from top to bottom; the last matching rule wins.
 # When a rule lists multiple owners, approval from any one owner satisfies CODEOWNERS.
+# Each skill's team owns both the skill and its evals/<skill-id>/ directory.
 
 # Repository-wide fallback. Domain-specific rules below override this rule.
 * @docker/gordon
 
 # Docker project foundations
 /skills/docker-project-foundations/ @docker/compose-maintainers @docker/gordon
+/evals/docker-project-foundations/ @docker/compose-maintainers @docker/gordon
 
 # Docker Compose patterns
 /skills/docker-compose-patterns/ @docker/compose-maintainers @docker/gordon
+/evals/docker-compose-patterns/ @docker/compose-maintainers @docker/gordon
 
 # Docker build strategies
 /skills/docker-build-strategies/ @docker/compose-maintainers @docker/gordon
+/evals/docker-build-strategies/ @docker/compose-maintainers @docker/gordon
 
 # Docker Agent skills and evaluations
 /skills/docker-agent-*/ @docker/ai-agent-team @docker/gordon
+/evals/docker-agent-*/ @docker/ai-agent-team @docker/gordon
 
 # Docker Sandboxes skills and evaluations
 /skills/docker-sandboxes-*/ @docker/coding-agent-sandboxes @docker/gordon
+/evals/docker-sandboxes-*/ @docker/coding-agent-sandboxes @docker/gordon
 
 # Docker destructive command guardrails
 /skills/docker-destructive-guardrails/ @docker/compose-maintainers @docker/gordon
+/evals/docker-destructive-guardrails/ @docker/compose-maintainers @docker/gordon
 
 # Docker documentation retrieval
 /skills/docker-docs/ @docker/gordon
+/evals/docker-docs/ @docker/gordon

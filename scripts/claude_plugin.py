@@ -9,8 +9,8 @@ Verified. `skills/` stays the canonical source for every distribution; this
 script derives a self-contained plugin folder from it and keeps every
 Claude-specific rule in one place:
 
-- `evals/` runbooks, `scripts/`, and the Codex-only `agents/` metadata are
-  left out;
+- `scripts/`, the Codex-only `agents/` metadata, and any `evals/` directory
+  (runbooks live in the top-level `evals/`) are left out;
 - asset templates without an accepted extension (for example `Dockerfile.go`
   or `dockerignore-example`), and assets named like a build or package file
   (for example `compose-dev.yaml`), get a `.txt` suffix, and references to

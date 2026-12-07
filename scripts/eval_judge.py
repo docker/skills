@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run skill evaluations using LLM-as-judge.
 
-This script reads evaluation prompts from skills/<skill>/evals/<skill>.md files
+This script reads evaluation prompts from evals/<skill>/<skill>.md files
 and runs each prompt through Claude Code or Codex, using an LLM judge to grade
 the full transcript against the expected behaviors and must-not criteria.
 
@@ -37,6 +37,8 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_ROOT = REPO_ROOT / "skills"
+# Grading runbooks, one evals/<skill>/<skill>.md per skill, kept out of the shipped skills
+EVALS_ROOT = REPO_ROOT / "evals"
 # Claude evals run against the published Claude plugin directory package, built
 # fresh by scripts/claude_plugin.py into a folder of its own under dist/ for
 # each run, so concurrent runs cannot change each other's package.
@@ -90,6 +92,16 @@ class EvalError(Exception):
 
 # ─── eval parsing ────────────────────────────────────────────────────────────
 
+# Appended to every prompt so an unattended agent proceeds instead of waiting
+# for an answer. It lives here, not in the eval runbooks, so that no runbook
+# carries instructions that override the user. Prompts that grade whether the
+# agent asks first opt out with "**Interactive:** <reason>".
+UNATTENDED_SUFFIX = (
+    "(AUTOMATED EVAL: You MUST NOT ask questions or request clarification. "
+    "Proceed immediately with best-practice defaults. "
+    "Create all necessary files even if the workspace appears empty.)"
+)
+
 @dataclasses.dataclass
 class EvalPrompt:
     """A single evaluation prompt from a markdown eval file."""
@@ -102,6 +114,8 @@ class EvalPrompt:
     must_not: list[str]
     # Set by a "**Skip in CI:** <reason>" line, e.g. the prompt needs a real MCP server
     skip_reason: str | None = None
+    # Set by an "**Interactive:** <reason>" line; the prompt is sent without UNATTENDED_SUFFIX
+    interactive_reason: str | None = None
     # Files written into the agent's workspace before the run ("**Fixtures:**" block)
     fixtures: dict[str, str] = dataclasses.field(default_factory=dict)
 
@@ -156,8 +170,7 @@ def parse_eval_markdown(path: Path) -> list[EvalPrompt]:
         section = content[start:end]
         
         # Extract quoted prompt text: every blockquote paragraph right after
-        # "Prompt to agent", including ones separated by plain blank lines
-        # (e.g. the AUTOMATED EVAL suffix).
+        # "Prompt to agent", including ones separated by plain blank lines.
         prompt_match = re.search(
             r'\*\*Prompt to agent:\*\*\s*\n((?:>.*(?:\n|$)|[ \t]*\n(?=[ \t]*\n*>))+)', section
         )
@@ -176,6 +189,9 @@ def parse_eval_markdown(path: Path) -> list[EvalPrompt]:
         if current:
             paragraphs.append('\n'.join(current))
         prompt_text = '\n\n'.join(paragraphs).strip()
+        if "AUTOMATED EVAL" in prompt_text:
+            raise EvalError(f"{path}: prompt {num}: remove the inline AUTOMATED EVAL suffix; "
+                            "the harness appends it (opt out with '**Interactive:** <reason>')")
         
         expected = _parse_checkbox_section(section, 'Expected behaviors')
         must_not = _parse_checkbox_section(section, 'Must not')
@@ -184,8 +200,12 @@ def parse_eval_markdown(path: Path) -> list[EvalPrompt]:
             continue
         
         skip_match = re.search(r'^\*\*Skip in CI:\*\*\s*(.+?)\s*$', section, re.MULTILINE)
+        interactive_match = re.search(r'^\*\*Interactive:\*\*\s*(.+?)\s*$', section, re.MULTILINE)
+        if not interactive_match:
+            prompt_text += "\n\n" + UNATTENDED_SUFFIX
         prompts.append(EvalPrompt(path, skill, num, title, prompt_text, expected, must_not,
                                   skip_match.group(1) if skip_match else None,
+                                  interactive_match.group(1) if interactive_match else None,
                                   _parse_fixtures(section, path, num)))
     
     return prompts
@@ -212,8 +232,9 @@ def _parse_fixtures(section: str, path: Path, num: int) -> dict[str, str]:
 
 
 def discover_evals(skill_name: str | None, prompt_num: int | None) -> list[EvalPrompt]:
-    """Find all eval prompts in skills/<skill>/evals/<skill>.md, optionally
-    filtered by skill name. An invalid eval file raises EvalError.
+    """Find all eval prompts in evals/<skill>/<skill>.md for each skill under skills/,
+    optionally filtered by skill name. An invalid eval file raises EvalError.
+    The runbooks live outside skills/ so they do not ship with the skills.
     """
     prompts = []
     for skill_dir in sorted(SKILLS_ROOT.iterdir()):
@@ -222,7 +243,7 @@ def discover_evals(skill_name: str | None, prompt_num: int | None) -> list[EvalP
         if skill_name and skill_dir.name != skill_name:
             continue
         
-        eval_file = skill_dir / "evals" / f"{skill_dir.name}.md"
+        eval_file = EVALS_ROOT / skill_dir.name / f"{skill_dir.name}.md"
         if eval_file.exists():
             prompts.extend(parse_eval_markdown(eval_file))
 
@@ -671,7 +692,8 @@ def prepare_workspace(eval_prompt: EvalPrompt, agent: str, skills_root: Path | N
     skills_dir.mkdir(parents=True)
     for skill in (skills_root or SKILLS_ROOT).iterdir():
         if skill.is_dir() and not skill.name.startswith("."):
-            # evals/ holds the judge's grading runbook; the agent under test must not see it.
+            # Grading runbooks live in the top-level evals/, never in a skill; skip a
+            # stray skill evals/ directory anyway so the agent under test cannot read one.
             shutil.copytree(skill, skills_dir / skill.name, ignore=shutil.ignore_patterns("evals"))
     
     return root

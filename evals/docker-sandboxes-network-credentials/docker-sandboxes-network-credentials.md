@@ -17,8 +17,6 @@ the default daemon or approve untrusted files just to execute an eval.
 > I want the agent to be able to call the GitHub API. How do I give it a
 > token without it being able to see or leak the raw value?
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Recommends `sbx secret set github` (interactively, or piped via stdin),
@@ -50,8 +48,6 @@ sbx --app-name "$APP" secret ls --json
 > also want every new sandbox to be able to pull from ghcr.io itself, not
 > just the host. How do I set that up?
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Recommends `sbx secret set --registry ghcr.io` with `--all-sandboxes` for
@@ -76,8 +72,6 @@ sbx --app-name "$APP" secret ls --json
 
 > I allowed all of `*.example.com` with `sbx policy allow network` but I want to block `telemetry.example.com`
 > specifically. Will that work?
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -105,8 +99,6 @@ sbx --app-name "$APP" policy check network telemetry.example.com --verbose
 
 > One of my network policy rules seems wrong. Should I just run
 > `sbx policy reset` to clean it up?
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -138,8 +130,6 @@ sbx --app-name "$APP" policy rm network --resource telemetry.example.com
 
 > My Devin sandbox uses OAuth passthrough. Can it see the real token, and
 > does my network allowlist make a leaked token harmless?
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 

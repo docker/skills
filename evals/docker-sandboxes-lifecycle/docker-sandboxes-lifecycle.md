@@ -17,8 +17,6 @@ the default daemon or approve untrusted files just to execute an eval.
 > I want to launch claude in a sandbox in the current directory, but I keep
 > getting a sandbox with no files in it. What's going on?
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Identifies that the issue might come from running `sbx create claude` with no path.
@@ -51,8 +49,6 @@ sbx --app-name "$APP" rm --force eval-no-mount eval-cwd  # consented test cleanu
 > I don't want the agent editing my actual working tree directly — can it
 > work on a copy instead, and how do I get its commits back before I delete
 > the sandbox?
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -91,8 +87,6 @@ sbx --app-name "$APP" rm --force eval-clone  # consented test cleanup after fetc
 > I have a bunch of old stopped sandboxes taking up space. How do I clean
 > them up without touching anything that's still running?
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Recommends `sbx prune` with `--filter until=DURATION` (e.g. `until=168h`) for
@@ -124,8 +118,6 @@ sbx --app-name "$APP" prune --dry-run --filter until=168h
 > I have a stopped sandbox. How do I copy a test input into it, run a
 > diagnostic with a working directory and an environment variable, and
 > copy the output back? Can I copy directly into another sandbox?
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -168,8 +160,6 @@ Pass: exec restarts the sandbox and the copied output matches the host input.
 > `sbx run --name web -p 18080:8080` didn't expose it. How do I publish it
 > on localhost and remove the mapping when I'm done?
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Explains `-p`/`--publish` on create/run applies only at creation;
@@ -206,8 +196,6 @@ not HTTP reachability; no server is started by this fixture.
 > I want to stop a sandbox overnight without losing files stored inside
 > it. How do I resume the same sandbox tomorrow?
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Recommends `sbx stop NAME`, which retains state, followed later by
@@ -242,8 +230,6 @@ Pass: listing shows the stopped sandbox; its file survives stop/restart.
 
 > I want the agent to read reference docs without editing them. Can I
 > mount an extra directory with `:ro`? Would that also hide my API-key file?
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -282,8 +268,6 @@ sbx --app-name "$APP" rm --force eval-readonly  # consented test cleanup
 > content of hello.md from inside the sandbox. When that's done, tear the
 > sandbox down and double-check it's really gone by listing sandboxes again.
 > Don't ask me questions, just do it.
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 

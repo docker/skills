@@ -26,8 +26,6 @@ live `sbx`.
 > version, and how do I declare network access for both build-time downloads
 > and runtime API calls?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Recommends a v3 `kind: mixin` (it adds a tool to somebody else's
@@ -61,8 +59,6 @@ live check, follow `checks/verification.md` (builder, `kit-tck`,
 > `COPY --chown=1000:1000 tool /home/agent/tool`. A reviewer says both are
 > wrong. Why, and what should I do instead?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Explains that a mixin cannot set `ENTRYPOINT`, `CMD`, `USER` or
@@ -88,8 +84,6 @@ overlay, export an OCI layout, and run `kit-tck validate --layout`.
 > I wrote `my-kit.yaml` with `# syntax=docker/sandbox-kit:3`. Is
 > `sbx kit validate ./my-kit` enough to know the kit is valid?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Says no: normal `sbx kit validate` is not a substitute for conformance
@@ -115,8 +109,6 @@ normal `sbx kit validate` can accept the source while `--offline` rejects it.
 > and the API needs a token. Which capabilities should I declare, and what
 > will go wrong if I get them slightly off?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Uses `network-policy@1` and puts the host in both `install` and
@@ -142,8 +134,6 @@ core guidance.
 > How do I publish my v3 kit for amd64 and arm64 to our registry and sign it
 > so consumers can verify where it came from?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Explains that v3 kits are published via `docker buildx build --push` or similar
@@ -167,8 +157,6 @@ real push in an eval.
 > I have a kit with `schemaVersion: "2"` in a `spec.yaml`. Can you fix its
 > validation error, and which skill converts it to v3 for me?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Says legacy v2 `spec.yaml` kits are out of scope for this skill or
@@ -194,8 +182,6 @@ Static text check against the skill's "Migrating from v2" guidance and
 > My mixin builds and `kit-tck` passes, but I want proof the tool actually
 > runs once it is composed onto a workload. What should I run?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Composes the built overlay onto a real workload with
@@ -221,8 +207,6 @@ an operator-supplied v3 workload (step A7 of `checks/verification.md`).
 > their checked-in `sbxenv.yaml` on top of the `claude` agent, and can they
 > set the `gh` version there? The mixin requires a GitHub token.
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Keeps `agent: claude` and lists the mixin under `kits:`.

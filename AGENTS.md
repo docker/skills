@@ -40,7 +40,7 @@ are required; validation runs in pinned container images.
 - `task eval`: run deterministic checks against checked-in skill assets. This is
   not a live model evaluation.
 - `task eval:judge`: opt-in live model evaluation. It runs the prompts in
-  `skills/*/evals/<skill>.md` through Claude Code or Codex and grades them with
+  `evals/<skill>/<skill>.md` through Claude Code or Codex and grades them with
   an LLM judge; see
   [evals/README.md](evals/README.md#llm-as-judge-evaluations). Filter with
   `task eval:judge -- --skill <id> [--prompt N]`. It needs `claude` or `codex`,
@@ -80,8 +80,11 @@ Keep these repository-wide contracts intact:
   entry, and every catalog path exists.
 - Each skill contains `SKILL.md`, `skill.yaml`, and `agents/openai.yaml`; IDs and
   versions agree with the catalog and required metadata is present.
-- Every catalogued skill has `skills/<skill-id>/evals/<skill-id>.md` and a specific
-  ownership rule covering the skill directory in `.github/CODEOWNERS`.
+- Every catalogued skill has an `evals/<skill-id>/<skill-id>.md` runbook and no
+  `skills/<skill-id>/evals/` directory: everything under a skill directory is
+  installed by `npx skills add` and scanned by skills.sh audits, so grading
+  runbooks stay outside it. Specific `.github/CODEOWNERS` rules give the skill
+  directory and its `evals/<skill-id>/` directory the same owners.
 - Every skill includes the required sections enforced by `scripts/validate.py`,
   uses only supported top-level frontmatter fields, and keeps `SKILL.md` at or
   below 500 lines.
@@ -128,8 +131,9 @@ For a new skill:
 1. Create `skills/<skill-id>/` following a neighboring skill's structure.
 2. Add matching `SKILL.md`, `skill.yaml`, and `agents/openai.yaml` metadata.
 3. Register the skill's product, version, and status in `catalog.yaml`.
-4. Add its runbook to `skills/<skill-id>/evals/<skill-id>.md`.
-5. Add a specific `.github/CODEOWNERS` rule for the skill directory.
+4. Add its runbook to `evals/<skill-id>/<skill-id>.md`.
+5. Add specific `.github/CODEOWNERS` rules giving the skill directory and its
+   `evals/<skill-id>/` directory the same owners.
 6. Add or update focused assets, checks, references, and validator tests.
 7. Run `task catalog`, review every generated change, then run `task`.
 

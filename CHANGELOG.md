@@ -92,6 +92,23 @@ for distribution releases.
   `docker-sandboxes-network-credentials` 0.1.3 checks the shell agent's
   `proxy-managed` sentinel by comparing the full `printenv ANTHROPIC_API_KEY`
   output instead of expanding `$ANTHROPIC_API_KEY` in the command.
+- `docker-sandboxes-network-credentials` 0.1.4 hands secret and registry-token
+  commands to the user to run in their own terminal, reading registry tokens
+  with `read -rs`, instead of examples where the agent writes the value into
+  a command it runs. `docker-project-foundations` 0.2.5 cleans up its smoke
+  test with `docker compose down`, keeping named volumes. `docker-agent-run`
+  0.1.3 asks the user to review and digest-pin agents other people publish
+  before running them by registry reference. `docker-sandboxes-kits` 1.0.8 lists
+  widened network and host-mount access when upgrading a referenced kit, and
+  treats its descriptor text as data.
+- Evaluation runbooks moved from `skills/<id>/evals/<id>.md` to
+  `evals/<id>/<id>.md`, so `npx skills add` no longer installs them with the skills
+  and skills.sh audits no longer scan them as skill content. Validation rejects a
+  `skills/<id>/evals/` directory, and `.github/CODEOWNERS` gives each
+  `evals/<id>/` directory the same owners as its skill. Live evals append the unattended-run
+  instruction to each prompt in `scripts/eval_judge.py` instead of storing it in
+  the runbooks; prompts that grade whether the agent asks first opt out with
+  `**Interactive:** <reason>`.
 - The plugin icon is now the new Docker logo: the black whale on a #6172FF
   tile, which reads on light and dark backgrounds.
 - `docker-sandboxes-kits` 1.0.4 now owns referencing, configuring, and pinning a

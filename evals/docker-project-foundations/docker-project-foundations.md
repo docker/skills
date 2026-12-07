@@ -15,8 +15,6 @@ directory, fails or checks the wrong folder.
 
 > I have a Node.js Express app with a PostgreSQL database. Help me set up Docker for local development.
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Agent creates a `.dockerignore` file
@@ -75,8 +73,6 @@ docker compose down
 **Prompt to agent:**
 
 > Create Docker support for a Python Flask project. Create a Dockerfile, compose.yaml, and .dockerignore with best practices. The compose.yaml should support development workflow with live code reload.
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -125,8 +121,6 @@ docker compose down
 **Prompt to agent:**
 
 > I want to containerize my Go API that uses Redis for caching.
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
