@@ -74,8 +74,9 @@ class CIWorkflowTests(unittest.TestCase):
         taskfile = (REPO_ROOT / "Taskfile.yml").read_text()
         install = "pip install -q --require-hashes -r scripts/requirements.txt"
 
-        self.assertEqual(requirements_in, "PyYAML==6.0.3\n")
-        self.assertIn("pyyaml==6.0.3", requirements)
+        pin = re.fullmatch(r"PyYAML==(\d+\.\d+\.\d+)\n", requirements_in)
+        self.assertIsNotNone(pin, "requirements.in must pin exactly one PyYAML version")
+        self.assertIn(f"pyyaml=={pin.group(1)} \\\n", requirements)
         self.assertIn("--hash=sha256:", requirements)
         self.assertIn(install, CI_SCRIPT)
         self.assertEqual(taskfile.count(install), 6)  # 5 tasks + skill-evals workflow
