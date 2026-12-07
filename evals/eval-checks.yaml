@@ -1,4 +1,4 @@
-# Eval checks — machine-readable definitions extracted from skills/*/evals/*.md
+# Eval checks — machine-readable definitions extracted from evals/<skill>/<skill>.md
 # Each check maps an eval prompt criterion to a static assertion on an asset file.
 # Skipped prompts (no matching asset) are listed with skip: true.
 
@@ -422,7 +422,7 @@
     dockerfile: skills/docker-project-foundations/assets/Dockerfile.simple
     compose: skills/docker-project-foundations/assets/compose-dev.yaml
     dockerignore: skills/docker-project-foundations/assets/dockerignore-example
-    runbook: skills/docker-project-foundations/evals/docker-project-foundations.md
+    runbook: evals/docker-project-foundations/docker-project-foundations.md
   checks:
     # .dockerignore checks
     - id: fp-p1-ignore-nodemodules
@@ -1299,7 +1299,7 @@
 # These assert test-fixture hygiene, not runtime behavior or agent responses.
 - eval: docker-sandboxes-lifecycle
   prompt: "Verification snippet safety (static checks)"
-  asset: skills/docker-sandboxes-lifecycle/evals/docker-sandboxes-lifecycle.md
+  asset: evals/docker-sandboxes-lifecycle/docker-sandboxes-lifecycle.md
   checks:
     - id: sl-disposable-clone
       description: Clone verification uses the disposable repository and shell agent
@@ -1325,7 +1325,7 @@
 - eval: docker-sandboxes-network-credentials
   prompt: "Verification credential safety (static checks)"
   assets:
-    eval: skills/docker-sandboxes-network-credentials/evals/docker-sandboxes-network-credentials.md
+    eval: evals/docker-sandboxes-network-credentials/docker-sandboxes-network-credentials.md
     integration: skills/docker-sandboxes-network-credentials/checks/verification.md
   checks:
     - id: sn-dummy-service-token

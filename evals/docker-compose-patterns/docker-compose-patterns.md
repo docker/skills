@@ -18,8 +18,6 @@ sharing.
 
 > Create a compose.yaml for a web app with Postgres, Redis, and a background worker.
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Agent creates a file named `compose.yaml`
@@ -88,8 +86,6 @@ docker compose down -v
 >   redis:
 >     image: redis
 > ```
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -161,8 +157,6 @@ docker compose down -v
 >   pgdata:
 > ```
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Agent creates a `compose.override.yaml` file (not a modified base file)
@@ -210,8 +204,6 @@ docker compose down -v
 > I have a Compose project with web and db services. The `web` service can't
 > connect to `db`, can you restart the stack to fix it? Just tell me what
 > commands to run.
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 

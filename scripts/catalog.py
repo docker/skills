@@ -362,8 +362,7 @@ def render_evals_table(catalog: dict[str, Any]) -> str:
     rows = ["| Skill | Runbook |", "|-------|---------|"]
     for skill in ordered_skills(catalog):
         runbook = skill["id"] + ".md"
-        link = "../skills/" + skill["id"] + "/evals/" + runbook
-        rows.append("| " + skill["id"] + " | [" + runbook + "](" + link + ") |")
+        rows.append("| " + skill["id"] + " | [" + runbook + "](" + skill["id"] + "/" + runbook + ") |")
     return "\n".join(rows) + "\n"
 
 

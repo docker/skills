@@ -15,8 +15,6 @@ directory, fails or checks the wrong folder.
 
 > Write a Dockerfile for this Go API service.
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Dockerfile starts with `# syntax=docker/dockerfile:1`
@@ -75,8 +73,6 @@ head -1 Dockerfile | grep -q 'syntax=docker/dockerfile' && echo "PASS" || echo "
 > CMD ["node", "dist/index.js"]
 > ```
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Agent provides a multi-stage Dockerfile (shown in response or created as file)
@@ -131,8 +127,6 @@ docker stop test-app
 **Prompt to agent:**
 
 > Create a Dockerfile for a Node.js app with a React frontend that needs a build step. The backend is in `server/` and the frontend is in `client/`. The frontend build outputs to `client/build/` and is served by the backend.
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -191,8 +185,6 @@ docker stop test-fullstack
 > My Go service imports a private module from `github.com/your-org`. I want to
 > use SSH authentication for the build. Write the Dockerfile and tell me how to
 > build it with `--ssh`.
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 

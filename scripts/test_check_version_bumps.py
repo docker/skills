@@ -203,6 +203,12 @@ class CheckVersionBumpsTests(unittest.TestCase):
         self.commit()
         self.assertEqual(check_version_bumps(self.base, self.root), [])
 
+    def test_top_level_evals_runbook_does_not_require_version_bump(self):
+        """Evaluation runbooks live in evals/<id>/<id>.md, outside the shipped skill."""
+        self.write("evals/build-a/build-a.md", "# Eval: build-a\n")
+        self.commit()
+        self.assertEqual(check_version_bumps(self.base, self.root), [])
+
     def test_unavailable_base_is_actionable(self):
         errors = check_version_bumps("missing-base", self.root)
         self.assertEqual(

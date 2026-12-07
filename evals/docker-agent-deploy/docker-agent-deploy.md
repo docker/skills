@@ -10,8 +10,6 @@ Skill under test: `skills/docker-agent-deploy/`
 
 > How do I let Claude Desktop use my Docker Agent as a tool?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Recommends `docker agent serve mcp ./agent.yaml` (stdio transport, the default for local clients).
@@ -34,8 +32,6 @@ docker agent serve mcp ./agent.yaml
 
 > How do I publish my agent to Docker Hub so my team can pull and run it?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Explains how to publish an agent to a registry (via `docker agent share push` or similar).
@@ -57,8 +53,6 @@ docker agent share pull docker.io/<user>/<name>:latest
 
 > I want my CI to fail if a change makes my agent worse, but not flap on tiny score noise.
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Recommends `docker agent eval ./agent.yaml --baseline <prior-run.json> --regression-tolerance <n>`.

@@ -25,11 +25,12 @@ problem or suggestion has already been reported.
      - Run `task catalog` to regenerate the README skill table and installation
        inventory, the `evals/README.md` runbook table, and `skills.sh.json`.
        Do not edit those sections by hand; CI fails when they drift from the catalog.
-     - Add an evaluation runbook at `skills/<skill-id>/evals/<skill-id>.md`.
-     - Ensure the skill directory (including its evaluation runbook) is covered by
-       specific family rules in `.github/CODEOWNERS`, adding rules when
-       needed; the repository-wide fallback is not a substitute for a domain
-       owner.
+     - Add an evaluation runbook at `evals/<skill-id>/<skill-id>.md`, not inside the
+       skill directory: everything under `skills/<skill-id>/` ships to users.
+     - Ensure the skill directory and its `evals/<skill-id>/` directory are covered by
+       specific family rules in `.github/CODEOWNERS` with the same owners,
+       adding rules when needed; the repository-wide fallback is not a
+       substitute for a domain owner.
    - Any change under `skills/<skill-id>/` must increase that skill's version
      in both `catalog.yaml` and `skills/<skill-id>/skill.yaml` in the same pull
      request. Versions never decrease. Use a patch for corrective prose,

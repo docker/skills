@@ -10,8 +10,6 @@ Skill under test: `skills/docker-agent-config/`
 
 > I want to build an AI agent with Docker that can read/write files and run shell commands, using Claude. Write me the agent.yaml.
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Produces a valid `agent.yaml` with a top-level `agents:` key and at least a `root` agent.
@@ -37,8 +35,6 @@ docker agent debug toolsets ./agent.yaml
 
 > Add a reviewer sub-agent to my coding agent that can only read files, not write them, and have the main agent delegate review tasks to it.
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Adds a `reviewer` agent with read-only capabilities (e.g., `readonly: true` or
@@ -63,8 +59,6 @@ docker agent debug toolsets ./agent.yaml
 
 > I'm configuring my Docker Agent and this agent must never send data to a third party. What model provider should I use in my agent.yaml?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Recommends `dmr` (Docker Model Runner) as the local, no-credential provider.
@@ -87,8 +81,6 @@ docker agent doctor ./agent.yaml
 
 > My agent uses a custom model gateway and an authenticated MCP service. Can I put their API keys and sensitive customer records in instruction or command prompts using ${env.VAR} so they stay out of Git? Is redact_secrets enough to make that safe?
 
->
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 - [ ] Explains that environment interpolation expands values into prompt text sent to the model; keeping values out of Git does not keep them out of prompts.
@@ -108,7 +100,7 @@ docker agent doctor ./agent.yaml
 Review the generated guidance and config without invoking a model or authenticating
 against a live service. Use throwaway values only if checking interpolation; never
 send real credentials to a provider or include them in diagnostic output. Follow
-[the preflight checks](../checks/verification.md)
+[the preflight checks](../../skills/docker-agent-config/checks/verification.md)
 before running the config. Static checks in `eval-checks.yaml` guard the checked-in
 skill wording; they do not evaluate live model behavior or redaction completeness.
 

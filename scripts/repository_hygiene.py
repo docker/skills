@@ -63,12 +63,16 @@ def _specific(pattern: str, expected_prefix: str) -> bool:
         "skills/*/**",
         "skills/*/SKILL.md",
         "skills/**/SKILL.md",
-        "skills/*/evals/",
-        "skills/*/evals/**",
-        "skills/*/evals/*.md",
-        "skills/**/evals/",
         "skills/**/*.md",
         "skills/**.md",
+        "evals/",
+        "evals/*",
+        "evals/**",
+        "evals/*/",
+        "evals/*/**",
+        "evals/*/*.md",
+        "evals/**.md",
+        "evals/**/*.md",
     }
 
 
@@ -94,15 +98,24 @@ def validate_codeowners(root: str | Path, catalog: dict[str, Any]) -> list[str]:
         if not isinstance(skill, dict) or not isinstance(skill.get("id"), str):
             continue
         skill_id = skill["id"]
-        for path in (
-            f"skills/{skill_id}/SKILL.md",
-            f"skills/{skill_id}/evals/{skill_id}.md",
+        owners: dict[str, tuple[str, ...]] = {}
+        for path, prefix in (
+            (f"skills/{skill_id}/SKILL.md", "skills/"),
+            (f"evals/{skill_id}/{skill_id}.md", "evals/"),
         ):
             rule = _owner_rule(rules, path)
-            if rule is None or not rule[1] or not _specific(rule[0], "skills/"):
+            if rule is None or not rule[1] or not _specific(rule[0], prefix):
                 errors.append(
                     f"{path} must be matched by a specific non-catchall CODEOWNERS rule with an owner"
                 )
+            else:
+                owners[path] = rule[1]
+        if len(owners) == 2 and len(set(owners.values())) != 1:
+            skill_owners, eval_owners = owners.values()
+            errors.append(
+                f"evals/{skill_id}/ must have the same CODEOWNERS as skills/{skill_id}/ "
+                f"({' '.join(eval_owners)} != {' '.join(skill_owners)})"
+            )
     return errors
 
 

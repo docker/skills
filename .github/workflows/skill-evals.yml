@@ -1,12 +1,13 @@
 name: Live skill evals
 
 # Runs skill evaluations using LLM-as-judge against Claude Code and/or Codex.
-# Evaluations are defined in skills/<skill>/evals/<skill>.md markdown files.
+# Evaluations are defined in evals/<skill>/<skill>.md markdown files.
 # Each skill runs as a separate job for parallelism and targeted re-runs.
 on:
   pull_request:
     paths:
       - "skills/**"
+      - "evals/*/**"
       - "scripts/eval_judge.py"
       - "scripts/claude_plugin.py"
       - "scripts/ci_sbx_baseline.sh"
@@ -115,11 +116,11 @@ jobs:
             exit 0
           fi
           
-          # Extract specific skills that changed
-          SKILLS=$(echo "$CHANGED_FILES" | grep -oE '^skills/[^/]+' | sed 's|skills/||' | sort -u | grep -vE '^(docker-destructive-guardrails|docker-sandboxes-kits)$' || true)
+          # Extract specific skills that changed: skill content or anything in its evals/<skill>/ directory
+          SKILLS=$(echo "$CHANGED_FILES" | sed -nE 's|^skills/([^/]+)/.*|\1|p; s|^evals/([^/]+)/.*|\1|p' | sort -u | grep -vE '^(docker-destructive-guardrails|docker-sandboxes-kits)$' || true)
           INVALID=$(printf '%s\n' "$SKILLS" | grep -vE "$SKILL_ID_RE" | grep -v '^$' || true)
           if [ -n "$INVALID" ]; then
-            echo "::warning::Ignoring changed directories under skills/ that are not valid skill ids"
+            echo "::warning::Ignoring changed skill directories or runbooks whose names are not valid skill ids"
             SKILLS=$(printf '%s\n' "$SKILLS" | grep -E "$SKILL_ID_RE" || true)
           fi
           

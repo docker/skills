@@ -61,6 +61,7 @@ class RepositoryHygieneTests(unittest.TestCase):
         self.write_codeowners(
             "* @fallback\n"
             "/skills/test-*/ @team\n"
+            "/evals/test-*/ @team\n"
         )
         self.assertEqual(validate_codeowners(self.root, self.catalog), [])
 
@@ -68,19 +69,29 @@ class RepositoryHygieneTests(unittest.TestCase):
         self.write_codeowners("* @fallback\n/skills/test-skill/SKILL.md @team\n")
         self.assertEqual(
             validate_codeowners(self.root, self.catalog),
-            ["skills/test-skill/evals/test-skill.md must be matched by a specific "
+            ["evals/test-skill/test-skill.md must be matched by a specific "
              "non-catchall CODEOWNERS rule with an owner"],
+        )
+
+    def test_codeowners_requires_same_owners_for_skill_and_eval(self):
+        self.write_codeowners(
+            "* @fallback\n/skills/test-skill/ @team @gordon\n/evals/test-skill/ @other\n"
+        )
+        self.assertEqual(
+            validate_codeowners(self.root, self.catalog),
+            ["evals/test-skill/ must have the same CODEOWNERS as skills/test-skill/ "
+             "(@other != @team @gordon)"],
         )
 
     def test_codeowners_rejects_catchalls_empty_owners_and_later_overrides(self):
         cases = (
             "* @fallback\n",
-            "/skills/*/ @team\n",
-            "/skills/*/SKILL.md @team\n/skills/*/evals/*.md @team\n",
-            "/skills/**/SKILL.md @team\n/skills/**/*.md @team\n",
-            "/skills/ @team\n",
-            "/skills/test-skill/\n",
-            "/skills/test-skill/ @team\n* @fallback\n",
+            "/skills/*/ @team\n/evals/ @team\n",
+            "/skills/*/SKILL.md @team\n/evals/*/ @team\n",
+            "/skills/**/SKILL.md @team\n/evals/** @team\n",
+            "/skills/ @team\n/evals/*/*.md @team\n",
+            "/skills/test-skill/\n/evals/test-skill/\n",
+            "/skills/test-skill/ @team\n/evals/test-skill/ @team\n* @fallback\n",
         )
         for content in cases:
             with self.subTest(content=content):

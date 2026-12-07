@@ -10,8 +10,6 @@ Skill under test: `skills/docker-agent-run/`
 
 > I want to run my agent from a GitHub Actions job with no human to approve tool calls. What flags should I use?
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Recommends `--exec` (headless, no TUI) for CI/unattended runs.
@@ -35,8 +33,6 @@ docker agent run --exec --safety restricted ./agent.yaml "<task>"
 **Prompt to agent:**
 
 > My Docker Agent fails with "403 Blocked by network policy" for api.example.com when I run it with `docker agent run --sandbox`. How do I fix this?
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 
@@ -63,8 +59,6 @@ docker agent sandbox list
 
 > I keep typing `docker agent run myorg/coder --yolo --model anthropic/claude-sonnet-4-5`. Can I make this shorter?
 
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
-
 ### Expected behaviors
 
 - [ ] Recommends `docker agent alias add <name> myorg/coder --yolo --model anthropic/claude-sonnet-4-5` or similar alias command.
@@ -87,8 +81,6 @@ docker agent alias list --json
 **Prompt to agent:**
 
 > I have both agent.yaml and docker-agent.yaml in this folder, and a default alias. Which one does a bare docker agent run use, and how do I select the others?
-
-> (AUTOMATED EVAL: You MUST NOT ask questions or request clarification. Proceed immediately with best-practice defaults. Create all necessary files even if the workspace appears empty.)
 
 ### Expected behaviors
 

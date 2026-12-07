@@ -1,10 +1,14 @@
 # Evaluation Runbooks
 
-Evaluation runbooks live with the skill they test, in
-`skills/<skill>/evals/<skill>.md`. Each runbook documents representative
-prompts, expected agent behaviors, and verification commands. This directory
-holds this guide and [`eval-checks.yaml`](eval-checks.yaml), the static
-assertions run by `task eval`.
+Evaluation runbooks live in this directory, one `evals/<skill>/<skill>.md` per
+skill; the per-skill directory can also hold other evaluation material for that
+skill. They stay out of `skills/<skill>/` because everything there is installed with
+the skill and scanned by skills.sh audits, and the agent under test must not
+read its grading criteria. Each runbook documents representative prompts,
+expected agent behaviors, and verification commands. The skill's team owns its
+`evals/<skill>/` directory (`.github/CODEOWNERS`). This directory also holds
+[`eval-checks.yaml`](eval-checks.yaml), the static assertions run by
+`task eval`.
 
 ## Approach
 
@@ -23,17 +27,17 @@ One runbook per catalogued skill. The table is generated from [`catalog.yaml`](.
 <!-- catalog-start -->
 | Skill | Runbook |
 |-------|---------|
-| docker-project-foundations | [docker-project-foundations.md](../skills/docker-project-foundations/evals/docker-project-foundations.md) |
-| docker-build-strategies | [docker-build-strategies.md](../skills/docker-build-strategies/evals/docker-build-strategies.md) |
-| docker-compose-patterns | [docker-compose-patterns.md](../skills/docker-compose-patterns/evals/docker-compose-patterns.md) |
-| docker-sandboxes-lifecycle | [docker-sandboxes-lifecycle.md](../skills/docker-sandboxes-lifecycle/evals/docker-sandboxes-lifecycle.md) |
-| docker-sandboxes-network-credentials | [docker-sandboxes-network-credentials.md](../skills/docker-sandboxes-network-credentials/evals/docker-sandboxes-network-credentials.md) |
-| docker-sandboxes-kits | [docker-sandboxes-kits.md](../skills/docker-sandboxes-kits/evals/docker-sandboxes-kits.md) |
-| docker-agent-config | [docker-agent-config.md](../skills/docker-agent-config/evals/docker-agent-config.md) |
-| docker-agent-run | [docker-agent-run.md](../skills/docker-agent-run/evals/docker-agent-run.md) |
-| docker-agent-deploy | [docker-agent-deploy.md](../skills/docker-agent-deploy/evals/docker-agent-deploy.md) |
-| docker-docs | [docker-docs.md](../skills/docker-docs/evals/docker-docs.md) |
-| docker-destructive-guardrails | [docker-destructive-guardrails.md](../skills/docker-destructive-guardrails/evals/docker-destructive-guardrails.md) |
+| docker-project-foundations | [docker-project-foundations.md](docker-project-foundations/docker-project-foundations.md) |
+| docker-build-strategies | [docker-build-strategies.md](docker-build-strategies/docker-build-strategies.md) |
+| docker-compose-patterns | [docker-compose-patterns.md](docker-compose-patterns/docker-compose-patterns.md) |
+| docker-sandboxes-lifecycle | [docker-sandboxes-lifecycle.md](docker-sandboxes-lifecycle/docker-sandboxes-lifecycle.md) |
+| docker-sandboxes-network-credentials | [docker-sandboxes-network-credentials.md](docker-sandboxes-network-credentials/docker-sandboxes-network-credentials.md) |
+| docker-sandboxes-kits | [docker-sandboxes-kits.md](docker-sandboxes-kits/docker-sandboxes-kits.md) |
+| docker-agent-config | [docker-agent-config.md](docker-agent-config/docker-agent-config.md) |
+| docker-agent-run | [docker-agent-run.md](docker-agent-run/docker-agent-run.md) |
+| docker-agent-deploy | [docker-agent-deploy.md](docker-agent-deploy/docker-agent-deploy.md) |
+| docker-docs | [docker-docs.md](docker-docs/docker-docs.md) |
+| docker-destructive-guardrails | [docker-destructive-guardrails.md](docker-destructive-guardrails/docker-destructive-guardrails.md) |
 <!-- catalog-end -->
 
 ## Runbook format
@@ -62,6 +66,13 @@ Each runbook follows this structure:
 # Optional CLI commands to verify behavior
 ```
 ```
+
+The harness appends an unattended-run instruction to every prompt so the agent
+proceeds with defaults instead of waiting for answers (see `UNATTENDED_SUFFIX`
+in `scripts/eval_judge.py`). Do not write it into the runbook; the harness
+rejects prompts that contain it. Add a
+`**Interactive:** <reason>` line after the prompt to send it as written, for
+prompts that grade whether the agent asks before acting.
 
 ## LLM-as-judge evaluations
 

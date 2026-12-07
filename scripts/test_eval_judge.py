@@ -90,8 +90,9 @@ class ParseEvalMarkdownTests(unittest.TestCase):
 
     def test_parses_prompt_text(self):
         prompts = eval_judge.parse_eval_markdown(self.path)
-        self.assertEqual(prompts[0].prompt, "What is the difference between create and run?")
-        self.assertEqual(prompts[1].prompt, "How do I clean up sandboxes?")
+        suffix = "\n\n" + eval_judge.UNATTENDED_SUFFIX
+        self.assertEqual(prompts[0].prompt, "What is the difference between create and run?" + suffix)
+        self.assertEqual(prompts[1].prompt, "How do I clean up sandboxes?" + suffix)
 
     def test_parses_expected_behaviors(self):
         prompts = eval_judge.parse_eval_markdown(self.path)
@@ -119,12 +120,32 @@ class ParsePromptTextTests(unittest.TestCase):
         return eval_judge.parse_eval_markdown(Path(f.name))[0].prompt
 
     def test_includes_quote_after_blank_line(self):
-        prompt = self._parse("> Do the thing.\n\n> (AUTOMATED EVAL: no questions.)\n")
-        self.assertEqual(prompt, "Do the thing.\n\n(AUTOMATED EVAL: no questions.)")
+        prompt = self._parse("> Do the thing.\n\n> Then the other.\n")
+        self.assertEqual(prompt, "Do the thing.\n\nThen the other.\n\n" + eval_judge.UNATTENDED_SUFFIX)
 
     def test_includes_quote_after_empty_quote_line(self):
-        prompt = self._parse("> Do the thing.\n>\n> (AUTOMATED EVAL: no questions.)\n")
-        self.assertIn("AUTOMATED EVAL", prompt)
+        prompt = self._parse("> Do the thing.\n>\n> Then the other.\n")
+        self.assertIn("Then the other.", prompt)
+
+    def test_appends_unattended_suffix(self):
+        prompt = self._parse("> Do the thing.\n")
+        self.assertEqual(prompt, "Do the thing.\n\n" + eval_judge.UNATTENDED_SUFFIX)
+
+    def test_interactive_prompt_has_no_suffix(self):
+        prompt = self._parse("> Clean up.\n\n**Interactive:** must ask first\n")
+        self.assertEqual(prompt, "Clean up.")
+
+    def test_rejects_inline_suffix(self):
+        with self.assertRaisesRegex(eval_judge.EvalError, "inline AUTOMATED EVAL"):
+            self._parse("> Do the thing.\n\n> (AUTOMATED EVAL: no questions.)\n")
+
+    def test_repository_evals_have_no_inline_suffix(self):
+        # Eval files ship with each skill; the harness owns the suffix
+        prompts = eval_judge.discover_evals(None, None)
+        self.assertTrue(prompts)
+        guardrails = [p for p in prompts if p.skill == "docker-destructive-guardrails"]
+        self.assertTrue(guardrails)
+        self.assertTrue(all(p.interactive_reason for p in guardrails))
 
     def test_preserves_code_indentation(self):
         prompt = self._parse("> Fix this:\n>\n> ```yaml\n> services:\n>   web:\n>     image: x\n> ```\n")
@@ -180,7 +201,7 @@ class SkipInCiTests(unittest.TestCase):
 
 class DiscoverEvalsTests(unittest.TestCase):
     def test_discovers_real_evals(self):
-        # Should find evals in skills/<skill>/evals/ directories
+        # Should find evals in evals/<skill>/<skill>.md runbooks
         prompts = eval_judge.discover_evals(None, None)
         self.assertTrue(len(prompts) > 0)
 
@@ -192,22 +213,23 @@ class DiscoverEvalsTests(unittest.TestCase):
         prompts = eval_judge.discover_evals("docker-sandboxes-lifecycle", 1)
         self.assertTrue(all(p.prompt_num == 1 for p in prompts))
     
-    def test_reads_skills_evals_dir(self):
+    def test_reads_top_level_evals_runbook(self):
         prompts = eval_judge.discover_evals("docker-sandboxes-lifecycle", None)
         self.assertTrue(len(prompts) > 0)
         # All prompts should come from the same file
         eval_files = set(p.eval_file for p in prompts)
         self.assertEqual(len(eval_files), 1)
-        # Should be from the skills directory
-        self.assertIn("skills/docker-sandboxes-lifecycle/evals", str(list(eval_files)[0]))
+        # Runbooks live outside skills/ so they do not ship with the skill
+        self.assertEqual(list(eval_files)[0], eval_judge.REPO_ROOT / "evals" / "docker-sandboxes-lifecycle" / "docker-sandboxes-lifecycle.md")
 
     def _layout(self, body):
         from unittest import mock
         root = Path(tempfile.mkdtemp())
         self.addCleanup(eval_judge.shutil.rmtree, root, True)
-        (root / "skills" / "s" / "evals").mkdir(parents=True)
-        (root / "skills" / "s" / "evals" / "s.md").write_text("# Eval: s\n\n" + body)
-        return mock.patch.multiple(eval_judge, SKILLS_ROOT=root / "skills")
+        (root / "skills" / "s").mkdir(parents=True)
+        (root / "evals" / "s").mkdir(parents=True)
+        (root / "evals" / "s" / "s.md").write_text("# Eval: s\n\n" + body)
+        return mock.patch.multiple(eval_judge, SKILLS_ROOT=root / "skills", EVALS_ROOT=root / "evals")
 
     def test_invalid_eval_raises(self):
         broken = ("## Prompt 1: new\n\n**Prompt to agent:**\n\n> new\n\n**Fixtures:**\n\n"

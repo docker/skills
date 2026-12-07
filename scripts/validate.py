@@ -168,11 +168,16 @@ else:
 # --- 3b. Every catalogued skill has an evaluation runbook ---
 print("==> Checking evaluation runbooks")
 for skill in catalog["skills"]:
-    runbook = os.path.join("skills", skill["id"], "evals", skill["id"] + ".md")
+    runbook = os.path.join("evals", skill["id"], skill["id"] + ".md")
     if not os.path.isfile(runbook):
         error("missing evaluation runbook " + runbook)
     else:
         print("  OK: " + runbook)
+    # Runbooks stay out of skills/: everything under a skill directory is
+    # installed by `npx skills add` and scanned as skill content
+    shipped = os.path.join(skill["path"].rstrip("/"), "evals")
+    if os.path.exists(shipped):
+        error(shipped + " must not exist; keep the evaluation runbook in " + runbook)
 
 # --- 3c. Generated files are up to date with catalog.yaml ---
 print("==> Checking generated catalog files")

@@ -227,7 +227,7 @@ skills/               — Canonical skill directories (SKILL.md + supporting fil
 catalog.yaml          — Distribution version and skill registry: product families, skill ids, per-skill versions, and status
 skills.sh.json        — Product-grouped index read by the skills CLI (generated from catalog.yaml)
 scripts/render_catalog.py — Renders catalog tables, skills.sh.json, and plugin manifest versions from catalog.yaml
-evals/                — Eval docs and static asset checks (eval-checks.yaml); runbooks live in skills/<id>/evals/
+evals/                — Per-skill eval runbooks (evals/<id>/<id>.md, kept out of the shipped skills), docs, and static asset checks (eval-checks.yaml)
 .claude-plugin/       — Claude Code plugin + marketplace manifests (source of the Claude plugin directory package)
 scripts/claude_plugin.py — Builds the Claude plugin directory package from skills/ (task claude:build); published to the claude-plugin branch
 .codex-plugin/        — Codex plugin manifest
