@@ -32,8 +32,9 @@ for distribution releases.
   credential-like assignments in `docker history` instead of printing every
   layer command, so a value that already leaked is not echoed into the agent's
   context. The backstop still reports credential files copied into any layer,
-  including base-image layers, and fails instead of passing when the history
-  cannot be read.
+  including base-image and legacy-builder layers, lists `ENV` variable names
+  without values, also counts URLs with an embedded password, and fails instead
+  of passing when the history cannot be read.
 - `docker-sandboxes-network-credentials` 0.1.5: the verification runbook uses a
   random, never-printed `TEST_SECRET` instead of literal test tokens, and
   checks that `sbx secret ls` does not reveal it without printing the value. A

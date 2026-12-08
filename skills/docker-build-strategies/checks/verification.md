@@ -91,12 +91,16 @@ The `--progress=plain` output should show the secret being consumed inside the r
 
 ### 4b. Backstop: scan the built image
 
-Read the image history once, then report two things from it: a count of layers that assign a credential-like variable (the commands themselves are not printed, since they would contain the value), and any layer that copies a credential file, including layers inherited from the base image, which the Dockerfile check in 4a does not see:
+Read the image history once, then report three things from it without printing any value: a count of layers that assign a credential-like variable or embed a password in a URL, the names of the image's `ENV` variables, and any layer that copies a credential file. This includes layers inherited from the base image, which the Dockerfile check in 4a does not see:
 
 ```bash
 if layers=$(docker history test-image --no-trunc --format '{{.CreatedBy}}'); then
-  # Layers assigning a credential-like variable (ENV, build args): count only
-  printf '%s\n' "$layers" | grep -ciE "(TOKEN|KEY|SECRET|PASSWORD)[A-Za-z0-9_]*="
+  # Legacy-builder layers start with "/bin/sh -c #(nop)"; strip it so instructions start the line
+  layers=$(printf '%s\n' "$layers" | sed -E 's|^/bin/sh -c #\(nop\) +||')
+  # Layers assigning a credential-like variable, or a URL with an embedded password: count only
+  printf '%s\n' "$layers" | grep -ciE "(TOKEN|KEY|SECRET|PASSWORD)[A-Za-z0-9_]*=|://[^/@[:space:]]*:[^/@[:space:]]+@"
+  # Names of the image's ENV variables, without their values
+  printf '%s\n' "$layers" | sed -nE 's/^ENV +//p' | grep -oE '(^|[[:space:]])[A-Za-z_][A-Za-z0-9_]*=' | tr -d ' =' | sort -u
   # Layers copying a credential file: prints the instruction, which holds file paths, not values
   printf '%s\n' "$layers" | grep -iE "^(COPY|ADD) .*(\.npmrc|\.pypirc|\.netrc|pip\.conf|settings\.xml|\.env|\.aws/credentials|\.config/gcloud|\.azure/|\.vault-token|\.cargo/credentials|id_(rsa|dsa|ed25519|ecdsa)|service.account.*\.json|\.pem([[:space:]]|$)|\.p12([[:space:]]|$)|kubeconfig)"
 else
@@ -104,7 +108,7 @@ else
 fi
 ```
 
-Pass: the count is `0`, no `COPY`/`ADD` line is printed, and no `FAIL` line appears. A `FAIL` line means the check did not run: fix the image name or Docker access and run it again, rather than treating it as a pass. (`RUN --mount=type=secret,id=...` does not match: the secret is passed by id, not assigned.) A non-zero count means a value is baked into a layer: fix the Dockerfile as in 4a and rebuild. Do not print the unfiltered `docker history --no-trunc` output to locate it, since that would expose the value. A printed `COPY`/`ADD` line names a credential file baked into the image: remove it from the Dockerfile, or switch to a base image that does not ship it. If the count is non-zero only because of the base image (for example, a public `GPG_KEY` signing-key fingerprint), run the same check against the base image and compare the two counts.
+Pass: the count is `0`, no listed `ENV` name holds a credential, no `COPY`/`ADD` line is printed, and no `FAIL` line appears. A `FAIL` line means the check did not run: fix the image name or Docker access and run it again, rather than treating it as a pass. (`RUN --mount=type=secret,id=...` does not match: the secret is passed by id, not assigned.) A non-zero count means a value is baked into a layer: fix the Dockerfile as in 4a and rebuild. Do not print the unfiltered `docker history --no-trunc` output to locate it, since that would expose the value. Review the `ENV` names for credentials the count can miss, such as a `DATABASE_URL` or `*_DSN` connection string. Check where such a variable is set (the Dockerfile or the base image's documentation), not its value. A printed `COPY`/`ADD` line names a credential file baked into the image (legacy-built layers show the destination path, for example `COPY file:<hash> in /app/.env`): remove it from the Dockerfile, or switch to a base image that does not ship it. If the count is non-zero only because of the base image (for example, a public `GPG_KEY` signing-key fingerprint), run the same check against the base image and compare the two counts.
 
 **Note:** `docker history` shows layers of the final exported image only. It will **not** reveal credentials that were `COPY`-ed in an intermediate stage but not carried forward — those files still exist in BuildKit's build cache on the builder host. The static Dockerfile check in 4a is the only way to catch that class of leak. This step is a backstop.
 
