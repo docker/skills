@@ -187,7 +187,15 @@ def calibrate() -> int:
 
 
 def run_live(args: argparse.Namespace) -> int:
+    import shutil
+
     import eval_harness  # imports eval_judge; kept out of offline paths
+
+    if args.repeat < 1:
+        # Zero repetitions would vacuously pass every case (0 >= 0 thresholds
+        # and no recorded invocations); refuse rather than report a green run.
+        print(f"ERROR: --repeat must be at least 1 (got {args.repeat})", file=sys.stderr)
+        return 1
 
     cases, errors = ds.load_all()
     if errors:
@@ -210,10 +218,20 @@ def run_live(args: argparse.Namespace) -> int:
     known_ids = ds.catalog_skill_ids()
     parse = parse_codex_invocations if args.agent == "codex" else parse_claude_invocations
     skills_root = None
+    package_dir = None
     if args.agent == "claude":
         skills_root = eval_harness.build_claude_package()
+        package_dir = skills_root.parent
         print(f"Claude discovery uses the plugin package skills in {skills_root}")
 
+    try:
+        return _run_cases(args, cases, eval_harness, parse, known_ids, skills_root)
+    finally:
+        if package_dir is not None:
+            shutil.rmtree(package_dir, ignore_errors=True)
+
+
+def _run_cases(args, cases, eval_harness, parse, known_ids, skills_root) -> int:
     out_root = Path(args.out) / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     agent_version = _agent_version(args.agent, args.agent_bin)
     failures = 0
@@ -223,9 +241,10 @@ def run_live(args: argparse.Namespace) -> int:
             run_dir = out_root / case.case_id / str(rep)
             transcript, exit_code, timed_out = eval_harness.run_agent_once(
                 args.agent, case.prompt, run_dir, skills_root, args.model, args.agent_bin)
-            if timed_out or exit_code != 0:
-                print(f"ERROR: {case.case_id} rep {rep}: agent run failed "
-                      f"(exit={exit_code}, timed_out={timed_out}); this is an "
+            completion = eval_harness.completion_error(
+                transcript, args.agent, exit_code, timed_out)
+            if completion:
+                print(f"ERROR: {case.case_id} rep {rep}: {completion}; this is an "
                       "infrastructure failure, not a routing result", file=sys.stderr)
                 return 1
             lines = transcript.read_text(encoding="utf-8", errors="replace").splitlines()

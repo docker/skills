@@ -13,6 +13,7 @@ pull requests after this harness.
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -22,13 +23,19 @@ import discovery_schema as ds
 
 
 def main() -> int:
-    paths = ds.dataset_paths()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ds.REPO_ROOT,
+                        help="Repository root (tests use an isolated copy)")
+    args = parser.parse_args()
+    root = args.root.resolve()
+
+    paths = ds.dataset_paths(root)
     if not paths:
         print("OK: no discovery datasets present yet")
         return 0
 
-    cases, errors = ds.load_all()
-    known_ids = ds.catalog_skill_ids()
+    cases, errors = ds.load_all(root)
+    known_ids = ds.catalog_skill_ids(root)
     for case in cases:
         for field, value in (("target_skill_id", case.target_skill_id),
                              ("expected_owning_skill", case.expected_owning_skill)):
@@ -48,7 +55,7 @@ def main() -> int:
 
     warnings: list[str] = []
     for case in cases:
-        warnings.extend(ds.staleness(case))
+        warnings.extend(ds.staleness(case, root))
 
     for warning in warnings:
         print(f"WARNING (stale, excluded from live runs until re-reviewed): {warning}")

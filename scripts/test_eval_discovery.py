@@ -12,6 +12,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -152,6 +153,69 @@ class GradeCaseTests(unittest.TestCase):
                           expected_target_activation=False, description_sha256=None)
         self.assertTrue(ed.grade_case(case, [[], [], []])[0])
         self.assertFalse(ed.grade_case(case, [[], ["docker-build-strategies"], []])[0])
+
+
+class RepeatValidationTests(unittest.TestCase):
+    def test_nonpositive_repeat_refused(self):
+        # Zero repetitions would vacuously pass every case; run_live must
+        # refuse before any dataset or agent work.
+        import argparse
+        for bad in (0, -1):
+            args = argparse.Namespace(repeat=bad, agent="claude", skill=None,
+                                      case=None, model=None, agent_bin=None,
+                                      out=".eval-discovery")
+            self.assertEqual(ed.run_live(args), 1)
+
+
+class HarnessTests(unittest.TestCase):
+    def _env(self, agent):
+        import eval_harness
+        with mock.patch.object(eval_harness, "refresh_docker_gateway_token"), \
+             mock.patch.object(eval_harness, "get_docker_gateway_token",
+                               return_value="gw-token"), \
+             mock.patch.dict("os.environ", {
+                 "DOCKERPUBLICBOT_USERNAME": "bot",
+                 "DOCKERPUBLICBOT_READ_PAT": "hub-secret",
+                 "ANTHROPIC_API_KEY": "personal-key",
+                 "CLAUDE_CONFIG_DIR": "/home/user/.claude",
+                 "PATH": "/usr/bin",
+             }, clear=True):
+            return eval_harness.build_agent_env(agent, Path("/tmp/root"))
+
+    def test_claude_env_drops_hub_and_personal_credentials(self):
+        env = self._env("claude")
+        self.assertEqual(env["DOCKER_GATEWAY_TOKEN"], "gw-token")
+        self.assertEqual(env["ANTHROPIC_AUTH_TOKEN"], "gw-token")
+        self.assertIn("gw.docker.com", env["ANTHROPIC_BASE_URL"])
+        self.assertEqual(env["CLAUDE_CONFIG_DIR"], "/tmp/root/claude-config")
+        self.assertNotIn("ANTHROPIC_API_KEY", env)
+        self.assertNotIn("DOCKERPUBLICBOT_USERNAME", env)
+        self.assertNotIn("DOCKERPUBLICBOT_READ_PAT", env)
+
+    def test_codex_env_drops_hub_credentials_only(self):
+        env = self._env("codex")
+        self.assertEqual(env["DOCKER_GATEWAY_TOKEN"], "gw-token")
+        self.assertNotIn("DOCKERPUBLICBOT_READ_PAT", env)
+
+    def test_completion_error_requires_completion_event(self):
+        import tempfile
+        import eval_harness
+        tmp = Path(tempfile.mkdtemp())
+        transcript = tmp / "transcript.jsonl"
+        # Codex: exit 0 but no turn.completed event is not a success.
+        transcript.write_text(json.dumps({"type": "turn.started"}) + "\n")
+        self.assertIsNotNone(eval_harness.completion_error(transcript, "codex", 0, False))
+        transcript.write_text(json.dumps({"type": "turn.completed"}) + "\n")
+        self.assertIsNone(eval_harness.completion_error(transcript, "codex", 0, False))
+        # Nonzero exit and timeout are never successes.
+        self.assertIsNotNone(eval_harness.completion_error(transcript, "codex", 1, False))
+        self.assertIsNotNone(eval_harness.completion_error(transcript, "codex", 0, True))
+        # Claude: an error result event fails even with exit 0.
+        transcript.write_text(json.dumps({"type": "result", "is_error": True,
+                                          "subtype": "error"}) + "\n")
+        self.assertIsNotNone(eval_harness.completion_error(transcript, "claude", 0, False))
+        transcript.write_text(json.dumps({"type": "result", "subtype": "success"}) + "\n")
+        self.assertIsNone(eval_harness.completion_error(transcript, "claude", 0, False))
 
 
 class CalibrationTests(unittest.TestCase):

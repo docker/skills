@@ -103,6 +103,21 @@ def build_agent_env(agent: str, root: Path) -> dict[str, str]:
     return env
 
 
+def completion_error(transcript_path: Path, agent: str,
+                     exit_code: int | None, timed_out: bool) -> str | None:
+    """Why an agent run did not complete successfully, or None if it did.
+
+    Delegates to eval_judge.agent_completion_error: a zero exit code alone is
+    not success; the transcript must also contain the agent's completion event
+    (Claude: a non-error result; Codex: turn.completed), so a truncated run
+    can never be graded as a routing result.
+    """
+    result = _judge.AgentRunResult(transcript_text="", workspace_files={},
+                                   workspace_path=transcript_path.parent,
+                                   exit_code=exit_code, timed_out=timed_out)
+    return _judge.agent_completion_error(result, transcript_path, agent)
+
+
 def run_agent_once(agent: str, prompt: str, run_dir: Path,
                    skills_root: Path | None = None, model: str | None = None,
                    agent_bin: str | None = None) -> tuple[Path, int | None, bool]:

@@ -75,9 +75,9 @@ def frontmatter_description(skill_md: Path) -> str:
     return " ".join(line.strip() for line in desc.group(1).splitlines()).strip()
 
 
-def description_sha256(skill_id: str) -> str:
+def description_sha256(skill_id: str, root: Path = REPO_ROOT) -> str:
     """sha256 of the current frontmatter description for a skill."""
-    skill_md = SKILLS_ROOT / skill_id / "SKILL.md"
+    skill_md = root / "skills" / skill_id / "SKILL.md"
     if not skill_md.is_file():
         raise DiscoveryDataError(f"{skill_md}: skill file not found")
     return hashlib.sha256(frontmatter_description(skill_md).encode("utf-8")).hexdigest()
@@ -176,16 +176,16 @@ def parse_dataset(path: Path) -> tuple[list[DiscoveryCase], list[str]]:
     return cases, errors
 
 
-def staleness(case: DiscoveryCase) -> list[str]:
+def staleness(case: DiscoveryCase, root: Path = REPO_ROOT) -> list[str]:
     """Return human-readable staleness findings for a case (empty when fresh)."""
     findings: list[str] = []
     if case.category == "out-of-domain" or not case.target_skill_id:
         return findings
-    skill_md = SKILLS_ROOT / case.target_skill_id / "SKILL.md"
+    skill_md = root / "skills" / case.target_skill_id / "SKILL.md"
     if not skill_md.is_file():
         return [f"{case.dataset_path}: case {case.case_id!r}: target skill "
                 f"{case.target_skill_id!r} has no SKILL.md"]
-    if case.description_sha256 and case.description_sha256 != description_sha256(case.target_skill_id):
+    if case.description_sha256 and case.description_sha256 != description_sha256(case.target_skill_id, root):
         findings.append(f"{case.dataset_path}: case {case.case_id!r}: the frontmatter "
                         f"description of {case.target_skill_id} changed since this case "
                         "was reviewed (description_sha256 mismatch)")
@@ -196,19 +196,21 @@ def staleness(case: DiscoveryCase) -> list[str]:
     return findings
 
 
-def dataset_paths() -> list[Path]:
+def dataset_paths(root: Path = REPO_ROOT) -> list[Path]:
     """All discovery dataset files currently in the repository."""
-    paths = sorted(EVALS_ROOT.glob("*/discovery.json"))
-    if COMMON_DATASET.is_file():
-        paths.append(COMMON_DATASET)
+    evals_root = root / "evals"
+    paths = sorted(evals_root.glob("*/discovery.json"))
+    common = evals_root / "discovery-common" / "out-of-domain.json"
+    if common.is_file():
+        paths.append(common)
     return paths
 
 
-def load_all() -> tuple[list[DiscoveryCase], list[str]]:
+def load_all(root: Path = REPO_ROOT) -> tuple[list[DiscoveryCase], list[str]]:
     """Load every dataset; return (cases, errors) including duplicate-id checks."""
     cases: list[DiscoveryCase] = []
     errors: list[str] = []
-    for path in dataset_paths():
+    for path in dataset_paths(root):
         parsed, errs = parse_dataset(path)
         cases.extend(parsed)
         errors.extend(errs)
@@ -222,11 +224,23 @@ def load_all() -> tuple[list[DiscoveryCase], list[str]]:
     return cases, errors
 
 
-def catalog_skill_ids() -> set[str]:
-    """Skill ids from catalog.yaml (minimal parse, no YAML dependency)."""
+def catalog_skill_ids(root: Path = REPO_ROOT) -> set[str]:
+    """Skill ids from catalog.yaml's skills section (minimal parse, no YAML dependency).
+
+    Only the skills section counts: catalog.yaml also assigns ids to products
+    and distribution surfaces, which are not invocable skills and must not
+    validate as discovery targets or owners.
+    """
     ids: set[str] = set()
-    for line in (REPO_ROOT / "catalog.yaml").read_text(encoding="utf-8").splitlines():
-        match = re.match(r"^\s*-\s+id:\s*(\S+)\s*$", line)
-        if match:
-            ids.add(match.group(1))
+    in_skills = False
+    for line in (root / "catalog.yaml").read_text(encoding="utf-8").splitlines():
+        if re.match(r"^skills:\s*$", line):
+            in_skills = True
+            continue
+        if in_skills and re.match(r"^\S", line):
+            break  # next top-level key ends the skills section
+        if in_skills:
+            match = re.match(r"^\s*-\s+id:\s*(\S+)\s*$", line)
+            if match:
+                ids.add(match.group(1))
     return ids
