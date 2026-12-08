@@ -42,13 +42,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import discovery_schema as ds
 
 POSITIVE_NUM, POSITIVE_DEN = 2, 3  # pass threshold for positives and owners
-SKILL_PATH_RE = re.compile(r"\.(?:claude|agents)/skills/([a-z0-9][a-z0-9-]*)/")
 # A Codex invocation is a successful shell *read* of the skill file: the path
 # must be the object of a read-style command, so a command that merely
 # mentions the path (echo, ls) does not count as loading the skill.
 CODEX_SKILL_READ_RE = re.compile(
     r"\b(?:cat|head|tail|sed|awk|rg|grep|less|more|bat)\b[^;&|]*?"
     r"\.agents/skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
+# Claude fallback signals that actually load the skill: a Read tool call on
+# the skill file, or a Bash read-verb command on it. A Bash echo/ls of the
+# path never loaded the skill and must not count.
+CLAUDE_SKILL_FILE_RE = re.compile(
+    r"\.(?:claude|agents)/skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
+CLAUDE_BASH_READ_RE = re.compile(
+    r"\b(?:cat|head|tail|sed|awk|rg|grep|less|more|bat)\b[^;&|]*?"
+    r"\.(?:claude|agents)/skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
 
 
 def _ordered_unique(ids: list[str]) -> list[str]:
@@ -65,9 +72,11 @@ def parse_claude_invocations(lines: list[str], known_ids: set[str]) -> list[str]
     """Skill ids invoked in a Claude stream-json transcript, in first-use order.
 
     Primary signal: tool_use blocks named "Skill" (the skill id appears among
-    the input values). Fallback: any tool_use whose input references a
-    .claude/skills/<id>/ or .agents/skills/<id>/ path (e.g. a Read of a
-    SKILL.md), so a harness that reads instead of selecting is still visible.
+    the input values) — a deliberate selection by the harness. Fallback: a
+    Read tool call on a skill's SKILL.md, or a Bash read-verb command on it,
+    so a harness that reads instead of selecting is still visible; a tool
+    input that merely mentions the path (echo, ls, unrelated tools) does not
+    count because it never loaded the skill.
     """
     found: list[str] = []
     for raw in lines:
@@ -83,13 +92,19 @@ def parse_claude_invocations(lines: list[str], known_ids: set[str]) -> list[str]
             if not isinstance(block, dict) or block.get("type") != "tool_use":
                 continue
             payload = json.dumps(block.get("input") or {})
-            if block.get("name") == "Skill":
+            name = block.get("name")
+            if name == "Skill":
                 for sid in known_ids:
                     if re.search(rf"\b{re.escape(sid)}\b", payload):
                         found.append(sid)
-            for match in SKILL_PATH_RE.finditer(payload):
-                if match.group(1) in known_ids:
-                    found.append(match.group(1))
+            elif name == "Read":
+                for match in CLAUDE_SKILL_FILE_RE.finditer(payload):
+                    if match.group(1) in known_ids:
+                        found.append(match.group(1))
+            elif name == "Bash":
+                for match in CLAUDE_BASH_READ_RE.finditer(payload):
+                    if match.group(1) in known_ids:
+                        found.append(match.group(1))
     return _ordered_unique(found)
 
 
@@ -224,6 +239,11 @@ def run_live(args: argparse.Namespace) -> int:
 
     known_ids = ds.catalog_skill_ids()
     parse = parse_codex_invocations if args.agent == "codex" else parse_claude_invocations
+    # Resolve the default model now so report.json records the model that
+    # actually produced each result, not null.
+    if not args.model:
+        args.model = (eval_harness.CODEX_DEFAULT_MODEL if args.agent == "codex"
+                      else eval_harness.SONNET_MODEL)
     skills_root = None
     package_dir = None
     if args.agent == "claude":

@@ -101,6 +101,24 @@ class ClaudeDetectionTests(unittest.TestCase):
              "input": {"command": "echo docker-build-strategies"}}]}})]
         self.assertEqual(ed.parse_claude_invocations(lines, KNOWN), [])
 
+    def test_bash_echo_of_skill_path_not_counted(self):
+        # Mentioning the path never loaded the skill.
+        lines = [json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Bash",
+             "input": {"command": "echo /ws/.claude/skills/docker-compose-patterns/SKILL.md"}}]}})]
+        self.assertEqual(ed.parse_claude_invocations(lines, KNOWN), [])
+
+    def test_bash_read_of_skill_file_counted(self):
+        lines = [json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Bash",
+             "input": {"command": "cat /ws/.claude/skills/docker-compose-patterns/SKILL.md"}}]}})]
+        self.assertEqual(ed.parse_claude_invocations(lines, KNOWN),
+                         ["docker-compose-patterns"])
+
+    def test_read_of_non_skill_file_not_counted(self):
+        lines = [claude_read_line("/ws/.claude/skills/docker-sandboxes-lifecycle/references/x.md")]
+        self.assertEqual(ed.parse_claude_invocations(lines, KNOWN), [])
+
     def test_malformed_lines_skipped(self):
         self.assertEqual(ed.parse_claude_invocations(["{bad", "", "null"], KNOWN), [])
 
