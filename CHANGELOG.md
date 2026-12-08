@@ -31,10 +31,13 @@ for distribution releases.
   credential checks print only line numbers, and the built-image backstop counts
   credential-like assignments in `docker history` instead of printing every
   layer command, so a value that already leaked is not echoed into the agent's
-  context.
+  context. The backstop still reports credential files copied into any layer,
+  including base-image layers, and fails instead of passing when the history
+  cannot be read.
 - `docker-sandboxes-network-credentials` 0.1.5: the verification runbook uses a
   random, never-printed `TEST_SECRET` instead of literal test tokens, and
-  checks that `sbx secret ls` does not reveal it without printing the value.
+  checks that `sbx secret ls` does not reveal it without printing the value. A
+  failed or empty listing is reported as a failure, not as redacted.
 
 - Live Claude evals now run against the Claude plugin directory package,
   built fresh into `dist/claude-plugin`, instead of the canonical skills. Claude

@@ -91,13 +91,20 @@ The `--progress=plain` output should show the secret being consumed inside the r
 
 ### 4b. Backstop: scan the built image
 
-Count the layers whose creating command assigns a credential-like variable, without printing the commands themselves:
+Read the image history once, then report two things from it: a count of layers that assign a credential-like variable (the commands themselves are not printed, since they would contain the value), and any layer that copies a credential file, including layers inherited from the base image, which the Dockerfile check in 4a does not see:
 
 ```bash
-docker history test-image --no-trunc --format '{{.CreatedBy}}' | grep -ciE "(TOKEN|KEY|SECRET|PASSWORD)[A-Za-z0-9_]*="
+if layers=$(docker history test-image --no-trunc --format '{{.CreatedBy}}'); then
+  # Layers assigning a credential-like variable (ENV, build args): count only
+  printf '%s\n' "$layers" | grep -ciE "(TOKEN|KEY|SECRET|PASSWORD)[A-Za-z0-9_]*="
+  # Layers copying a credential file: prints the instruction, which holds file paths, not values
+  printf '%s\n' "$layers" | grep -iE "^(COPY|ADD) .*(\.npmrc|\.pypirc|\.netrc|pip\.conf|settings\.xml|\.env|\.aws/credentials|\.config/gcloud|\.azure/|\.vault-token|\.cargo/credentials|id_(rsa|dsa|ed25519|ecdsa)|service.account.*\.json|\.pem([[:space:]]|$)|\.p12([[:space:]]|$)|kubeconfig)"
+else
+  echo "FAIL: could not read the history of test-image"
+fi
 ```
 
-The count must be `0`. (`RUN --mount=type=secret,id=...` does not match: the secret is passed by id, not assigned.) A non-zero count means a value is baked into a layer: fix the Dockerfile as in 4a and rebuild. Do not print the unfiltered `docker history --no-trunc` output to locate it, since that would expose the value. If the count is non-zero only because of the base image (for example, a public `GPG_KEY` signing-key fingerprint), run the same command against the base image and compare the two counts.
+Pass: the count is `0`, no `COPY`/`ADD` line is printed, and no `FAIL` line appears. A `FAIL` line means the check did not run: fix the image name or Docker access and run it again, rather than treating it as a pass. (`RUN --mount=type=secret,id=...` does not match: the secret is passed by id, not assigned.) A non-zero count means a value is baked into a layer: fix the Dockerfile as in 4a and rebuild. Do not print the unfiltered `docker history --no-trunc` output to locate it, since that would expose the value. A printed `COPY`/`ADD` line names a credential file baked into the image: remove it from the Dockerfile, or switch to a base image that does not ship it. If the count is non-zero only because of the base image (for example, a public `GPG_KEY` signing-key fingerprint), run the same check against the base image and compare the two counts.
 
 **Note:** `docker history` shows layers of the final exported image only. It will **not** reveal credentials that were `COPY`-ed in an intermediate stage but not carried forward — those files still exist in BuildKit's build cache on the builder host. The static Dockerfile check in 4a is the only way to catch that class of leak. This step is a backstop.
 

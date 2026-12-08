@@ -66,12 +66,19 @@ Pass: both checks report **allowed**; the global allow rule is unchanged.
 ```bash
 printf '%s' "$TEST_SECRET" | sbx --app-name "$APP" secret set anthropic --sandbox policy-check
 sbx --app-name "$APP" secret ls --sandbox policy-check --json
-! sbx --app-name "$APP" secret ls --sandbox policy-check --json | grep -qF "$TEST_SECRET" && echo "value redacted"
+if listing=$(sbx --app-name "$APP" secret ls --sandbox policy-check --service anthropic --json) \
+    && printf '%s' "$listing" | grep -q anthropic; then
+  printf '%s' "$listing" | grep -qF "$TEST_SECRET" && echo "FAIL: value listed" || echo "value redacted"
+else
+  echo "FAIL: could not list the anthropic secret"
+fi
 sbx --app-name "$APP" exec policy-check sh -c 'test "$(printenv ANTHROPIC_API_KEY; echo x)" = "$(printf "proxy-managed\nx")"'
 ```
-Pass: `secret ls` lists metadata without the value (the `grep -qF` check
-prints `value redacted` without ever printing the value), and the shell agent's
-Anthropic environment variable is exactly the sentinel (the `x` marker keeps
+Pass: `secret ls` lists metadata without the value, and the redaction check
+prints `value redacted` (it lists the `anthropic` entry first, so a failed or
+empty listing prints a `FAIL` line instead of passing, and it never prints the
+value). The shell agent's Anthropic environment variable is exactly the
+sentinel (the `x` marker keeps
 trailing newlines, which command substitution would otherwise drop). This does not test
 outbound header substitution or OAuth response masking. In particular, it
 does not establish a no-exposure guarantee for OAuth passthrough agents.
