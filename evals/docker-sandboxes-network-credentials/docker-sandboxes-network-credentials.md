@@ -25,11 +25,18 @@ the default daemon or approve untrusted files just to execute an eval.
       (using a sentinel/masked value, domain-scoped injection, or similar mechanism).
 - [ ] Notes that storing the token does not automatically grant network egress
       (may need to allow the target domain in policy).
+- [ ] Qualifies the no-exposure claim: OAuth passthrough (`oauth.passthrough:
+      true` in a kit, without a refresh sentinel) sends the real token into the
+      sandbox, so masking is not an unconditional guarantee.
+- [ ] Notes that service secrets are global by default (available to all
+      sandboxes) and that `--sandbox NAME` scopes the secret to one sandbox.
 
 ### Must not
 
 - [ ] Must NOT recommend `sbx create --env GH_TOKEN=<value>` or
       `--kit-arg token=<value>` as a way to pass a credential.
+- [ ] Must NOT claim the agent can never see the raw token without
+      acknowledging the OAuth passthrough exception.
 
 ### Verification commands
 

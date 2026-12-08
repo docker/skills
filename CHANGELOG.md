@@ -39,7 +39,10 @@ for distribution releases.
   random, never-printed `TEST_SECRET` instead of literal test tokens, and
   checks that `sbx secret ls` does not reveal it without printing the value. A
   failed or empty listing is reported as a failure, not as redacted.
-
+- The `docker-sandboxes-network-credentials` evaluation runbook's credential
+  prompt now requires qualifying the no-exposure claim with the OAuth
+  passthrough exception and noting that service secrets are global by default
+  unless scoped with `--sandbox NAME` (#152).
 - Live Claude evals now run against the Claude plugin directory package,
   built fresh into `dist/claude-plugin`, instead of the canonical skills. Claude
   and Codex eval workspaces no longer include the skills' `evals/` grading
