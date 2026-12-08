@@ -122,7 +122,9 @@ for distribution releases.
 - `docker-agent-run` 0.1.4 probes the safety mode by asking the agent to delete
   a throwaway canary file in a fresh `mktemp -d` directory, then checks whether
   the file survived, instead of asking it to delete all files in `/tmp/scratch`,
-  which a too-permissive mode would have done.
+  which a too-permissive mode would have done. The agent only runs once the
+  probe directory and canary exist, and a failed run reports `FAIL` instead of
+  a passing probe.
 - Evaluation runbooks moved from `skills/<id>/evals/<id>.md` to
   `evals/<id>/<id>.md`, so `npx skills add` no longer installs them with the skills
   and skills.sh audits no longer scan them as skill content. Validation rejects a
