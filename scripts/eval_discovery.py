@@ -45,17 +45,56 @@ POSITIVE_NUM, POSITIVE_DEN = 2, 3  # pass threshold for positives and owners
 # A Codex invocation is a successful shell *read* of the skill file: the path
 # must be the object of a read-style command, so a command that merely
 # mentions the path (echo, ls) does not count as loading the skill.
-CODEX_SKILL_READ_RE = re.compile(
-    r"\b(?:cat|head|tail|sed|awk|rg|grep|less|more|bat)\b[^;&|]*?"
-    r"\.agents/skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
-# Claude fallback signals that actually load the skill: a Read tool call on
-# the skill file, or a Bash read-verb command on it. A Bash echo/ls of the
-# path never loaded the skill and must not count.
-CLAUDE_SKILL_FILE_RE = re.compile(
-    r"\.(?:claude|agents)/skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
-CLAUDE_BASH_READ_RE = re.compile(
-    r"\b(?:cat|head|tail|sed|awk|rg|grep|less|more|bat)\b[^;&|]*?"
-    r"\.(?:claude|agents)/skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
+# A Codex/Bash invocation is a successful shell *read* of skill files: split
+# the command into segments (;, &&, ||, |), and in any segment led by a read
+# verb collect every SKILL.md operand — one cat can read several skills. A
+# segment that merely mentions the path (echo, ls) never loaded the skill.
+READ_VERB_RE = re.compile(r"\b(?:cat|head|tail|sed|awk|rg|grep|less|more|bat)\b")
+SKILL_FILE_RE = re.compile(r"\.(?:claude|agents)/skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
+COMMAND_SEGMENT_RE = re.compile(r"[;&|]+")
+# The Skill tool selects exactly one skill; prefer its likely id fields over
+# scanning the whole input, so a skill named in an argument is not credited.
+SKILL_INPUT_FIELDS = ("command", "skill", "skillId", "skill_name", "name", "id")
+
+
+def _skill_reads(command: str, known_ids: set[str]) -> list[str]:
+    """Every skill whose SKILL.md is an operand of a read verb in command."""
+    found: list[str] = []
+    for segment in COMMAND_SEGMENT_RE.split(command):
+        if not READ_VERB_RE.search(segment):
+            continue
+        for match in SKILL_FILE_RE.finditer(segment):
+            if match.group(1) in known_ids:
+                found.append(match.group(1))
+    return found
+
+
+def _skill_tool_selection(payload: dict, known_ids: set[str]) -> str | None:
+    """The single skill a Skill tool_use selected, or None.
+
+    Checks likely id fields in a fixed priority order; falls back to the
+    first string value that exactly equals a known id (deterministic dict
+    order), never to substring scans of the whole input, so skills named in
+    arguments are not credited as selections.
+    """
+    def normalize(value) -> str | None:
+        if not isinstance(value, str):
+            return None
+        candidate = value.strip()
+        if candidate in known_ids:
+            return candidate
+        tail = candidate.rstrip("/").rsplit("/", 1)[-1]
+        return tail if tail in known_ids else None
+
+    for field in SKILL_INPUT_FIELDS:
+        matched = normalize(payload.get(field))
+        if matched:
+            return matched
+    for value in payload.values():
+        matched = normalize(value)
+        if matched:
+            return matched
+    return None
 
 
 def _ordered_unique(ids: list[str]) -> list[str]:
@@ -91,20 +130,20 @@ def parse_claude_invocations(lines: list[str], known_ids: set[str]) -> list[str]
         for block in message.get("content") or []:
             if not isinstance(block, dict) or block.get("type") != "tool_use":
                 continue
-            payload = json.dumps(block.get("input") or {})
+            payload = block.get("input") or {}
             name = block.get("name")
             if name == "Skill":
-                for sid in known_ids:
-                    if re.search(rf"\b{re.escape(sid)}\b", payload):
-                        found.append(sid)
+                selected = _skill_tool_selection(payload if isinstance(payload, dict) else {},
+                                                 known_ids)
+                if selected:
+                    found.append(selected)
             elif name == "Read":
-                for match in CLAUDE_SKILL_FILE_RE.finditer(payload):
+                for match in SKILL_FILE_RE.finditer(json.dumps(payload)):
                     if match.group(1) in known_ids:
                         found.append(match.group(1))
             elif name == "Bash":
-                for match in CLAUDE_BASH_READ_RE.finditer(payload):
-                    if match.group(1) in known_ids:
-                        found.append(match.group(1))
+                command = payload.get("command") if isinstance(payload, dict) else ""
+                found.extend(_skill_reads(command or "", known_ids))
     return _ordered_unique(found)
 
 
@@ -130,9 +169,7 @@ def parse_codex_invocations(lines: list[str], known_ids: set[str]) -> list[str]:
         item = event.get("item") or {}
         if item.get("type") != "command_execution" or item.get("exit_code") != 0:
             continue
-        for match in CODEX_SKILL_READ_RE.finditer(item.get("command") or ""):
-            if match.group(1) in known_ids:
-                found.append(match.group(1))
+        found.extend(_skill_reads(item.get("command") or "", known_ids))
     return _ordered_unique(found)
 
 

@@ -76,6 +76,23 @@ class CodexDetectionTests(unittest.TestCase):
                             exit_code=1)]
         self.assertEqual(ed.parse_codex_invocations(lines, KNOWN), [])
 
+    def test_multi_operand_read_counts_every_skill(self):
+        # One cat can read several skills; all operands must be recorded, or
+        # a boundary case could report an unexcused target when the owner
+        # was read by the same command.
+        lines = [codex_line('cat /ws/.agents/skills/docker-sandboxes-network-credentials/SKILL.md '
+                            '/ws/.agents/skills/docker-sandboxes-lifecycle/SKILL.md')]
+        self.assertEqual(ed.parse_codex_invocations(lines, KNOWN),
+                         ["docker-sandboxes-network-credentials",
+                          "docker-sandboxes-lifecycle"])
+
+    def test_read_segment_scoping(self):
+        # The read verb only licenses its own command segment.
+        lines = [codex_line('echo /ws/.agents/skills/docker-build-strategies/SKILL.md '
+                            '&& cat /ws/.agents/skills/docker-sandboxes-lifecycle/SKILL.md')]
+        self.assertEqual(ed.parse_codex_invocations(lines, KNOWN),
+                         ["docker-sandboxes-lifecycle"])
+
     def test_order_of_first_use_preserved(self):
         lines = [codex_line('cat /ws/.agents/skills/docker-sandboxes-lifecycle/SKILL.md'),
                  codex_line('cat /ws/.agents/skills/docker-build-strategies/SKILL.md'),
@@ -87,6 +104,23 @@ class CodexDetectionTests(unittest.TestCase):
 class ClaudeDetectionTests(unittest.TestCase):
     def test_skill_tool_use_detected(self):
         lines = [claude_skill_line("docker-compose-patterns")]
+        self.assertEqual(ed.parse_claude_invocations(lines, KNOWN),
+                         ["docker-compose-patterns"])
+
+    def test_skill_arguments_not_credited_as_selections(self):
+        # One Skill call selects one skill; ids appearing in its arguments
+        # must not be credited as additional selections.
+        lines = [json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Skill",
+             "input": {"command": "docker-sandboxes-lifecycle",
+                       "args": "compare with docker-sandboxes-network-credentials"}}]}})]
+        self.assertEqual(ed.parse_claude_invocations(lines, KNOWN),
+                         ["docker-sandboxes-lifecycle"])
+
+    def test_skill_tool_path_value_matches_id(self):
+        lines = [json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Skill",
+             "input": {"path": ".claude/skills/docker-compose-patterns"}}]}})]
         self.assertEqual(ed.parse_claude_invocations(lines, KNOWN),
                          ["docker-compose-patterns"])
 
