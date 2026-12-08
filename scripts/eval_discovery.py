@@ -43,6 +43,12 @@ import discovery_schema as ds
 
 POSITIVE_NUM, POSITIVE_DEN = 2, 3  # pass threshold for positives and owners
 SKILL_PATH_RE = re.compile(r"\.(?:claude|agents)/skills/([a-z0-9][a-z0-9-]*)/")
+# A Codex invocation is a successful shell *read* of the skill file: the path
+# must be the object of a read-style command, so a command that merely
+# mentions the path (echo, ls) does not count as loading the skill.
+CODEX_SKILL_READ_RE = re.compile(
+    r"\b(?:cat|head|tail|sed|awk|rg|grep|less|more|bat)\b[^;&|]*?"
+    r"\.agents/skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
 
 
 def _ordered_unique(ids: list[str]) -> list[str]:
@@ -92,7 +98,8 @@ def parse_codex_invocations(lines: list[str], known_ids: set[str]) -> list[str]:
 
     Codex reads a selected skill through a shell command; grade only
     item.completed command_execution items (each command also appears as
-    item.started) and match skill paths in the command text.
+    item.started), require a zero exit code (a failed read never loaded the
+    skill), and require a read verb so path mentions do not count.
     """
     found: list[str] = []
     for raw in lines:
@@ -106,9 +113,9 @@ def parse_codex_invocations(lines: list[str], known_ids: set[str]) -> list[str]:
         if event.get("type") != "item.completed":
             continue
         item = event.get("item") or {}
-        if item.get("type") != "command_execution":
+        if item.get("type") != "command_execution" or item.get("exit_code") != 0:
             continue
-        for match in SKILL_PATH_RE.finditer(item.get("command") or ""):
+        for match in CODEX_SKILL_READ_RE.finditer(item.get("command") or ""):
             if match.group(1) in known_ids:
                 found.append(match.group(1))
     return _ordered_unique(found)

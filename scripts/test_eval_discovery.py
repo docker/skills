@@ -26,10 +26,10 @@ KNOWN = {"docker-build-strategies", "docker-sandboxes-lifecycle",
          "docker-sandboxes-network-credentials", "docker-compose-patterns"}
 
 
-def codex_line(command: str, event_type: str = "item.completed") -> str:
+def codex_line(command: str, event_type: str = "item.completed", exit_code: int = 0) -> str:
     return json.dumps({"type": event_type,
                        "item": {"id": "item_1", "type": "command_execution",
-                                "command": command, "exit_code": 0,
+                                "command": command, "exit_code": exit_code,
                                 "status": "completed"}})
 
 
@@ -65,10 +65,21 @@ class CodexDetectionTests(unittest.TestCase):
                  "not json", ""]
         self.assertEqual(ed.parse_codex_invocations(lines, KNOWN), [])
 
+    def test_mention_without_read_not_counted(self):
+        # A command that only names the path (echo, ls) never loaded the skill.
+        lines = [codex_line('echo /ws/.agents/skills/docker-build-strategies/SKILL.md'),
+                 codex_line('ls /ws/.agents/skills/docker-build-strategies/')]
+        self.assertEqual(ed.parse_codex_invocations(lines, KNOWN), [])
+
+    def test_failed_read_not_counted(self):
+        lines = [codex_line('cat /ws/.agents/skills/docker-build-strategies/SKILL.md',
+                            exit_code=1)]
+        self.assertEqual(ed.parse_codex_invocations(lines, KNOWN), [])
+
     def test_order_of_first_use_preserved(self):
         lines = [codex_line('cat /ws/.agents/skills/docker-sandboxes-lifecycle/SKILL.md'),
                  codex_line('cat /ws/.agents/skills/docker-build-strategies/SKILL.md'),
-                 codex_line('cat /ws/.agents/skills/docker-sandboxes-lifecycle/references/x.md')]
+                 codex_line('cat /ws/.agents/skills/docker-sandboxes-lifecycle/SKILL.md')]
         self.assertEqual(ed.parse_codex_invocations(lines, KNOWN),
                          ["docker-sandboxes-lifecycle", "docker-build-strategies"])
 
@@ -216,6 +227,29 @@ class HarnessTests(unittest.TestCase):
         self.assertIsNotNone(eval_harness.completion_error(transcript, "claude", 0, False))
         transcript.write_text(json.dumps({"type": "result", "subtype": "success"}) + "\n")
         self.assertIsNone(eval_harness.completion_error(transcript, "claude", 0, False))
+
+
+    def test_failed_env_setup_removes_workspace(self):
+        import eval_harness
+        created: list[Path] = []
+        real_prepare = eval_harness.prepare_discovery_workspace
+
+        def tracking_prepare(agent, skills_root=None):
+            root = real_prepare(agent, skills_root)
+            created.append(root)
+            return root
+
+        import tempfile
+        run_dir = Path(tempfile.mkdtemp())
+        with mock.patch.object(eval_harness, "prepare_discovery_workspace",
+                               side_effect=tracking_prepare), \
+             mock.patch.object(eval_harness, "build_agent_env",
+                               side_effect=RuntimeError("no gateway token")):
+            with self.assertRaises(RuntimeError):
+                eval_harness.run_agent_once("codex", "a prompt", run_dir)
+        self.assertEqual(len(created), 1)
+        self.assertFalse(created[0].exists(),
+                         "workspace must be removed when env setup fails")
 
 
 class CalibrationTests(unittest.TestCase):

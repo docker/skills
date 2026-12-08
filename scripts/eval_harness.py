@@ -130,11 +130,13 @@ def run_agent_once(agent: str, prompt: str, run_dir: Path,
     root = prepare_discovery_workspace(agent, skills_root)
     workspace = root / "workspace"
     transcript_path = run_dir / "transcript.jsonl"
-    cmd = build_agent_command(agent, prompt, model, agent_bin)
-    env = build_agent_env(agent, root)
     exit_code: int | None = None
     timed_out = False
     try:
+        # Command/env construction can fail (e.g. no gateway token); build it
+        # inside the cleanup block so a failed setup removes the workspace too.
+        cmd = build_agent_command(agent, prompt, model, agent_bin)
+        env = build_agent_env(agent, root)
         with open(transcript_path, "w") as out, open(run_dir / "stderr.txt", "w") as err:
             proc = subprocess.run(cmd, cwd=workspace, env=env,
                                   stdin=subprocess.DEVNULL, stdout=out, stderr=err,
