@@ -39,6 +39,15 @@ are required; validation runs in pinned container images.
   structure, frontmatter, catalog membership, manifests, ownership, and files.
 - `task eval`: run deterministic checks against checked-in skill assets. This is
   not a live model evaluation.
+- `task discovery:check`: validate skill-discovery datasets
+  (`evals/<skill-id>/discovery.json`) offline — schema, catalog ids, staleness
+  warnings — and self-test the discovery grader. Runs in `task ci`.
+- `task eval:discovery`: opt-in live skill-discovery (routing) evaluation. It
+  runs dataset prompts through Claude Code or Codex and grades skill
+  invocation deterministically from transcripts (no LLM judge). Same
+  credential needs as `task eval:judge`. Filter with
+  `task eval:discovery -- --agent codex --skill <id>`. Stale cases are
+  refused until re-reviewed.
 - `task eval:judge`: opt-in live model evaluation. It runs the prompts in
   `evals/<skill>/<skill>.md` through Claude Code or Codex and grades them with
   an LLM judge; see
@@ -139,7 +148,12 @@ For a new skill:
 
 For an existing skill, preserve its metadata and section structure, update its
 runbook and checks when behavior changes, and increase the synchronized catalog
-and `skill.yaml` versions for every change under its directory.
+and `skill.yaml` versions for every change under its directory. A change to a
+skill's frontmatter `description` or its "When to use" / "When not to use"
+sections changes the routing contract: review that skill's
+`evals/<skill-id>/discovery.json` cases in the same pull request, updating
+`description_sha256` and any quoted `exclusion_text`, and amend or remove cases
+whose boundary moved (`task discovery:check` lists the stale cases).
 
 ## Script contract
 

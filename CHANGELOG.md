@@ -10,6 +10,18 @@ for distribution releases.
 
 ### Added
 
+- A skill-discovery evaluation mode measures whether harnesses route prompts
+  to the right skill. Datasets live at `evals/<skill-id>/discovery.json`
+  (schema `discovery/v1`) with positive, boundary-negative, and out-of-domain
+  cases; grading is deterministic from agent transcripts (Claude `Skill` tool
+  events, Codex `command_execution` skill reads — verified against codex-cli
+  0.174.0), with no LLM judge. `task discovery:check` validates datasets and
+  self-tests the grader offline (runs in `task ci`); `task eval:discovery` runs
+  the opt-in live evaluation. Cases record the sha256 of the target skill's
+  frontmatter description: offline validation warns when routing text changed
+  since review, and live runs refuse stale cases. Pull requests that change a
+  skill's routing text must review its discovery cases in the same change.
+
 - Added the experimental `docker-docs` skill. It answers questions about any
   Docker product from current, cited Docker Docs pages. It uses the Docker docs
   MCP search tool when one is available. Otherwise it falls back to

@@ -28,6 +28,18 @@ tasks:
       - .venv/bin/pip install -q --require-hashes -r scripts/requirements.txt
       - .venv/bin/python scripts/eval_judge.py {{.CLI_ARGS}}
 
+  discovery:check:
+    desc: Validate skill-discovery datasets (schema, catalog ids, staleness warnings) and self-test the discovery grader; offline
+    cmds:
+      - docker run --rm -v "{{.ROOT_DIR}}:/work" -w /work python@sha256:739e7213785e88c0f702dcdc12c0973afcbd606dbf021a589cab77d6b00b579d sh -c "python3 scripts/discovery_check.py && python3 scripts/eval_discovery.py --calibrate"
+
+  eval:discovery:
+    desc: "Run live skill-discovery (routing) evaluations; deterministic transcript grading, no LLM judge. Needs claude/codex and a Docker AI Gateway token. Filter with: task eval:discovery -- --agent codex --skill <id>"
+    cmds:
+      - python3 -m venv .venv
+      - .venv/bin/pip install -q --require-hashes -r scripts/requirements.txt
+      - .venv/bin/python scripts/eval_discovery.py {{.CLI_ARGS}}
+
   catalog:
     desc: Regenerate catalog tables, skills.sh.json, and rendered plugin manifest versions from catalog.yaml
     cmds:

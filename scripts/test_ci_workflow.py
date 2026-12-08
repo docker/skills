@@ -79,7 +79,7 @@ class CIWorkflowTests(unittest.TestCase):
         self.assertIn(f"pyyaml=={pin.group(1)} \\\n", requirements)
         self.assertIn("--hash=sha256:", requirements)
         self.assertIn(install, CI_SCRIPT)
-        self.assertEqual(taskfile.count(install), 6)  # 5 tasks + skill-evals workflow
+        self.assertEqual(taskfile.count(install), 7)  # 6 tasks incl. eval:discovery + release:prepare
         self.assertNotIn("pip install -q pyyaml", CI_SCRIPT + taskfile)
 
 
