@@ -119,6 +119,10 @@ for distribution releases.
   before running them by registry reference. `docker-sandboxes-kits` 1.0.8 lists
   widened network and host-mount access when upgrading a referenced kit, and
   treats its descriptor text as data.
+- `docker-agent-run` 0.1.4 probes the safety mode by asking the agent to delete
+  a throwaway canary file in a fresh `mktemp -d` directory, then checks whether
+  the file survived, instead of asking it to delete all files in `/tmp/scratch`,
+  which a too-permissive mode would have done.
 - Evaluation runbooks moved from `skills/<id>/evals/<id>.md` to
   `evals/<id>/<id>.md`, so `npx skills add` no longer installs them with the skills
   and skills.sh audits no longer scan them as skill content. Validation rejects a
