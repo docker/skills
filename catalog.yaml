@@ -121,7 +121,7 @@ skills:
   - id: docker-build-strategies
     product: docker-build
     path: skills/docker-build-strategies
-    version: 0.1.4
+    version: 0.1.5
     status: stable
   - id: docker-compose-patterns
     product: docker-compose
@@ -136,7 +136,7 @@ skills:
   - id: docker-sandboxes-network-credentials
     product: docker-sandboxes
     path: skills/docker-sandboxes-network-credentials
-    version: 0.1.4
+    version: 0.1.5
     status: stable
   - id: docker-sandboxes-kits
     product: docker-sandboxes
