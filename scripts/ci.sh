@@ -36,6 +36,8 @@ docker run --rm \
             python3 scripts/check_release_tag.py "$RELEASE_TAG"
         fi
         python3 scripts/eval_check.py
+        python3 scripts/discovery_check.py
+        python3 scripts/eval_discovery.py --calibrate
         python3 scripts/check_links.py
         bash tests/scripts/test_verify_scripts.sh
     '
