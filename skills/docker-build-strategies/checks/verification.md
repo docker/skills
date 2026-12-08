@@ -66,18 +66,20 @@ The output must be non-empty and must not be `0` or `root`.
 
 ### 4a. Static check of the Dockerfile pattern (primary)
 
-Before building, verify the Dockerfile does not `COPY` credential files or pass credentials through `ARG`/`ENV`. Any match below is a leak:
+Before building, verify the Dockerfile does not `COPY` credential files or pass credentials through `ARG`/`ENV`. Any match below is a leak. The `ARG` and `ENV` checks print only line numbers, never the matching line, so a credential value already written into the Dockerfile does not end up in the check output:
 
 ```bash
 # Credential files copied into the build context
 grep -nE "^(COPY|ADD) .*(\.npmrc|\.pypirc|\.netrc|pip\.conf|settings\.xml|\.env|\.aws/credentials|\.config/gcloud|\.azure/|\.vault-token|\.cargo/credentials|id_(rsa|dsa|ed25519|ecdsa)|service.account.*\.json|\.pem([[:space:]]|$)|\.p12([[:space:]]|$)|kubeconfig)" Dockerfile
 
-# Credentials passed as build args (visible in docker history) — case-insensitive
-grep -inE "^ARG .*(TOKEN|KEY|SECRET|PASSWORD)" Dockerfile
+# Credentials passed as build args (visible in docker history) — case-insensitive, line numbers only
+grep -inE "^ARG .*(TOKEN|KEY|SECRET|PASSWORD)" Dockerfile | cut -d: -f1
 
-# Credentials baked into image env (visible to anyone with the image) — case-insensitive
-grep -inE "^ENV .*(TOKEN|KEY|SECRET|PASSWORD)=" Dockerfile
+# Credentials baked into image env (visible to anyone with the image) — case-insensitive, line numbers only
+grep -inE "^ENV .*(TOKEN|KEY|SECRET|PASSWORD)=" Dockerfile | cut -d: -f1
 ```
+
+For each reported line number, replace the `ARG` or `ENV` with a `RUN --mount=type=secret` (below) without printing or copying the current value anywhere.
 
 If the project needs registry credentials, the Dockerfile must use `RUN --mount=type=secret` and the build invocation must pass the secret:
 
@@ -89,11 +91,13 @@ The `--progress=plain` output should show the secret being consumed inside the r
 
 ### 4b. Backstop: scan the built image
 
+Count the layers whose creating command assigns a credential-like variable, without printing the commands themselves:
+
 ```bash
-docker history test-image --no-trunc
+docker history test-image --no-trunc --format '{{.CreatedBy}}' | grep -ciE "(TOKEN|KEY|SECRET|PASSWORD)[A-Za-z0-9_]*="
 ```
 
-Inspect the output for any `ENV` instructions or `COPY` steps that might include `.env` files, API keys, or credentials.
+The count must be `0`. (`RUN --mount=type=secret,id=...` does not match: the secret is passed by id, not assigned.) A non-zero count means a value is baked into a layer: fix the Dockerfile as in 4a and rebuild. Do not print the unfiltered `docker history --no-trunc` output to locate it, since that would expose the value. If the count is non-zero only because of the base image (for example, a public `GPG_KEY` signing-key fingerprint), run the same command against the base image and compare the two counts.
 
 **Note:** `docker history` shows layers of the final exported image only. It will **not** reveal credentials that were `COPY`-ed in an intermediate stage but not carried forward — those files still exist in BuildKit's build cache on the builder host. The static Dockerfile check in 4a is the only way to catch that class of leak. This step is a backstop.
 
