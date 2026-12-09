@@ -30,6 +30,51 @@
       "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-lifecycle-pos-01-run-claude-isolated",
+      "target_skill_id": "docker-sandboxes-lifecycle",
+      "prompt": "I want to run claude on this repo but isolated from my working tree, with its own git clone it can mess with safely.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Run-an-agent-in-a-sandbox with clone isolation is the description's core oblique trigger.",
+      "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-lifecycle-pos-02-reattach-named",
+      "target_skill_id": "docker-sandboxes-lifecycle",
+      "prompt": "Yesterday I started a sandbox for a refactor and closed my laptop. How do I get back into that same session today?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Reattaching to an existing named sandbox session is lifecycle territory, phrased without naming sbx.",
+      "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-lifecycle-pos-03-list-and-stop",
+      "target_skill_id": "docker-sandboxes-lifecycle",
+      "prompt": "Which of my coding-agent sandboxes are still running right now, and what is the safe way to stop one without losing its workspace?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Listing and stopping sandboxes is covered; phrased informationally so a live run never removes host resources.",
+      "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }

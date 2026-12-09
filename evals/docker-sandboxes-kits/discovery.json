@@ -30,6 +30,51 @@
       "description_sha256": "f6347fcfb8f8f781252264f53f6fa65e361291d5c15bb8833e0db1d494c1b8cb",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-kits-pos-01-package-cli-as-kit",
+      "target_skill_id": "docker-sandboxes-kits",
+      "prompt": "I want to package our internal lint CLI so any sandboxed agent can use it as a tool. What's the right way to build and publish that?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Packaging a CLI as a kit and publishing it are quoted triggers in the description.",
+      "source_file": "skills/docker-sandboxes-kits/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "f6347fcfb8f8f781252264f53f6fa65e361291d5c15bb8833e0db1d494c1b8cb",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-kits-pos-02-mixin-credentials",
+      "target_skill_id": "docker-sandboxes-kits",
+      "prompt": "I'm writing a v3 kit descriptor for a mixin that needs its own credentials and network access declared. How do the typed capabilities work?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Mixin capability declaration in the v3 descriptor is core kit-authoring territory.",
+      "source_file": "skills/docker-sandboxes-kits/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "f6347fcfb8f8f781252264f53f6fa65e361291d5c15bb8833e0db1d494c1b8cb",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-kits-pos-03-compose-and-pin",
+      "target_skill_id": "docker-sandboxes-kits",
+      "prompt": "How do I reference my team's kit from sbxenv.yaml and pin it so every sandbox gets the exact same version?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Referencing and pinning a kit from sbxenv.yaml is explicitly covered by the skill.",
+      "source_file": "skills/docker-sandboxes-kits/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "f6347fcfb8f8f781252264f53f6fa65e361291d5c15bb8833e0db1d494c1b8cb",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }
