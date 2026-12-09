@@ -151,8 +151,9 @@ for distribution releases.
   stopped their daemon; the shell now refuses those commands instead.
 - `docker-agent-deploy` 0.1.5 tests `serve mcp` authentication with a random
   throwaway token held in a variable instead of a literal token, stops the
-  test server afterwards, and states that an authenticated `GET` returns 405
-  because the MCP endpoint only accepts `POST`.
+  test server afterwards, and requires the expected status codes (401 without
+  the token, 405 for an authenticated `GET`, since the MCP endpoint only accepts
+  `POST`), so a server that gives no HTTP response (`000`) fails the check.
 - Evaluation runbooks moved from `skills/<id>/evals/<id>.md` to
   `evals/<id>/<id>.md`, so `npx skills add` no longer installs them with the skills
   and skills.sh audits no longer scan them as skill content. Validation rejects a
