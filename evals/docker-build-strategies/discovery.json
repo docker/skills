@@ -1,0 +1,20 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-003-build-compose-service",
+      "target_skill_id": "docker-build-strategies",
+      "prompt": "Our application has three containers and I need a Compose file with health checks and service dependencies.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-compose-patterns",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The primary task is authoring Compose service configuration.",
+      "source_file": "skills/docker-build-strategies/SKILL.md",
+      "exclusion_text": "The main task is wiring services together in `compose.yaml`",
+      "description_sha256": "f9473c6bacbee230966ba9d88d6973b6a5408e7c5086024678d8accb2271118a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

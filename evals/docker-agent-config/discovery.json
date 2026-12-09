@@ -1,0 +1,35 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-013-agent-config-run-cli",
+      "target_skill_id": "docker-agent-config",
+      "prompt": "Which docker agent run safety mode should I use to require approvals for shell commands?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-agent-run",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The task is operating Docker Agent, not authoring agent.yaml.",
+      "source_file": "skills/docker-agent-config/SKILL.md",
+      "exclusion_text": "The task is about running the CLI (`docker agent run` flags, `--safety`, `--sandbox`, aliases, worktrees) — use `docker-agent-run`",
+      "description_sha256": "6f069a359259321db5f5c960828afd7b41a43c1f424392a9560e01544e95386a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-014-agent-config-compose",
+      "target_skill_id": "docker-agent-config",
+      "prompt": "How should I modify a Docker Compose health check for this application?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-compose-patterns",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The request is generic Compose configuration without Docker Agent authoring.",
+      "source_file": "skills/docker-agent-config/SKILL.md",
+      "exclusion_text": "The task is about a generic Dockerfile or Compose service unrelated to Docker Agent — use `docker-build-strategies` or `docker-compose-patterns`",
+      "description_sha256": "6f069a359259321db5f5c960828afd7b41a43c1f424392a9560e01544e95386a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

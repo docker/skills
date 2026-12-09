@@ -1,0 +1,35 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-015-agent-run-config-edit",
+      "target_skill_id": "docker-agent-run",
+      "prompt": "Edit my agent.yaml to add an MCP filesystem toolset and two sub-agents.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-agent-config",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The task authoring agent.yaml configuration.",
+      "source_file": "skills/docker-agent-run/SKILL.md",
+      "exclusion_text": "The task is writing or editing the `agent.yaml` itself (models, toolsets, sub_agents) — use `docker-agent-config`",
+      "description_sha256": "5b6870c4d34c72e6030e543f3e4a6e5e2b351c14d5d4162fa3b306c8eac3bc10",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-016-agent-run-deploy",
+      "target_skill_id": "docker-agent-run",
+      "prompt": "How do I expose my Docker Agent as an MCP server and share it to Docker Hub?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-agent-deploy",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The request is serving and distributing an agent.",
+      "source_file": "skills/docker-agent-run/SKILL.md",
+      "exclusion_text": "The task is exposing an agent as a server (`serve`), sharing it via a registry (`share`), or evaluating it (evaluation sessions, `--baseline` regression gates) — use `docker-agent-deploy`",
+      "description_sha256": "5b6870c4d34c72e6030e543f3e4a6e5e2b351c14d5d4162fa3b306c8eac3bc10",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

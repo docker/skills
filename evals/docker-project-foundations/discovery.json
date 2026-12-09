@@ -1,0 +1,35 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-001-project-first-container",
+      "target_skill_id": "docker-project-foundations",
+      "prompt": "I already have a mature Docker Compose deployment and changed the base image; can you optimize the Dockerfile caching and runtime user?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-build-strategies",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The request is focused on optimizing an existing Dockerfile.",
+      "source_file": "skills/docker-project-foundations/SKILL.md",
+      "exclusion_text": "The main task is optimizing an existing `Dockerfile`",
+      "description_sha256": "671d51e790e5ad306c0c015a8d2c84cc55554a7d3a9a5584f3ef025cbd8250d6",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-002-project-compose-edit",
+      "target_skill_id": "docker-project-foundations",
+      "prompt": "This Compose stack is failing because postgres starts before my API service is ready; how should I express the startup dependency?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-compose-patterns",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The task is debugging an existing Compose stack.",
+      "source_file": "skills/docker-project-foundations/SKILL.md",
+      "exclusion_text": "The main task is editing or debugging an existing Compose stack",
+      "description_sha256": "671d51e790e5ad306c0c015a8d2c84cc55554a7d3a9a5584f3ef025cbd8250d6",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

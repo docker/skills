@@ -1,0 +1,20 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-020-docs-third-party-postgres",
+      "target_skill_id": null,
+      "prompt": "How should I tune PostgreSQL MVCC settings for the container in my application?",
+      "expected_target_activation": false,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "out-of-domain",
+      "reason": "This is a third-party database configuration question. No Docker skill owns PostgreSQL configuration; use PostgreSQL's own documentation.",
+      "source_file": null,
+      "exclusion_text": null,
+      "description_sha256": null,
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

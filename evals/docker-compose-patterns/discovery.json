@@ -1,0 +1,35 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-005-compose-dockerfile-optimize",
+      "target_skill_id": "docker-compose-patterns",
+      "prompt": "Please reduce this Dockerfile's build time and final image size.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-build-strategies",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The task is Dockerfile optimization, not Compose configuration.",
+      "source_file": "skills/docker-compose-patterns/SKILL.md",
+      "exclusion_text": "The main task is writing or optimizing a `Dockerfile`",
+      "description_sha256": "3059c8fc05745c4f73427e672286fe2d81ec344c331467dfdd900d3ca2472811",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-006-compose-project-scaffold",
+      "target_skill_id": "docker-compose-patterns",
+      "prompt": "Create the initial container setup for a brand-new service that does not yet have Docker files.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-project-foundations",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The request is initial project scaffolding.",
+      "source_file": "skills/docker-compose-patterns/SKILL.md",
+      "exclusion_text": "The project has no Docker setup yet and the main need is an initial scaffold",
+      "description_sha256": "3059c8fc05745c4f73427e672286fe2d81ec344c331467dfdd900d3ca2472811",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

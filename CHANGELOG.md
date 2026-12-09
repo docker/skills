@@ -10,6 +10,13 @@ for distribution releases.
 
 ### Added
 
+- Seed skill-discovery datasets: 20 boundary-negative cases across the 11
+  catalogued skills and one shared out-of-domain case, adapted from a
+  community negative-control contribution (docker/skills#152 author's
+  evaluation experiments). Quoted routing text was re-anchored verbatim to
+  current `SKILL.md` content and hashes recomputed; one meta-prompt case was
+  dropped.
+
 - A skill-discovery evaluation mode measures whether harnesses route prompts
   to the right skill. Datasets live at `evals/<skill-id>/discovery.json`
   (schema `discovery/v1`) with positive, boundary-negative, and out-of-domain
