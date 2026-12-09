@@ -1,15 +1,21 @@
 # Verification Runbook for serving, sharing, and evaluating
 
 ## 1. A server binds where and how you intend
+Use a random throwaway token, held in a variable that no command prints:
 ```bash
-docker agent serve mcp ./agent.yaml --http --listen 127.0.0.1:9090 --auth-token throwaway-test-token &
+TEST_TOKEN=$(openssl rand -hex 16)
+docker agent serve mcp ./agent.yaml --http --listen 127.0.0.1:9090 --auth-token "$TEST_TOKEN" &
+SERVER=$!
 sleep 1
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:9090/         # no token
-curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer throwaway-test-token" http://127.0.0.1:9090/
+curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $TEST_TOKEN" http://127.0.0.1:9090/
+kill "$SERVER"; unset TEST_TOKEN
 ```
 Pass: the process reports it is listening on the given address; the request
 without the bearer token is rejected (non-2xx, typically 401), and the
-request with the correct token succeeds. Fail: it starts on a non-loopback
+request with the correct token gets past authentication: any status other than
+401/403. A plain `GET` usually returns 405, because the MCP endpoint only
+accepts `POST`. Fail: it starts on a non-loopback
 address without `--auth-token`/`--insecure-no-auth` set explicitly, or the
 unauthenticated request succeeds — stop it, add/fix authentication, and
 restart.

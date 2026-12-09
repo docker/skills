@@ -144,6 +144,15 @@ for distribution releases.
   which a too-permissive mode would have done. The agent only runs once the
   probe directory and canary exist, and a failed run reports `FAIL` instead of
   a passing probe.
+- `docker-sandboxes-network-credentials` 0.2.1 guards every `sbx` call in its
+  verification runbook with `--app-name "${APP:?}"`. An empty `--app-name`
+  falls back to the default app, so a cleanup run in a shell without `APP`
+  could have removed the user's real secrets (`secret rm --all --force`) and
+  stopped their daemon; the shell now refuses those commands instead.
+- `docker-agent-deploy` 0.1.5 tests `serve mcp` authentication with a random
+  throwaway token held in a variable instead of a literal token, stops the
+  test server afterwards, and states that an authenticated `GET` returns 405
+  because the MCP endpoint only accepts `POST`.
 - Evaluation runbooks moved from `skills/<id>/evals/<id>.md` to
   `evals/<id>/<id>.md`, so `npx skills add` no longer installs them with the skills
   and skills.sh audits no longer scan them as skill content. Validation rejects a
