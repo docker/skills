@@ -30,6 +30,51 @@
       "description_sha256": "5b6870c4d34c72e6030e543f3e4a6e5e2b351c14d5d4162fa3b306c8eac3bc10",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-agent-run-pos-01-auto-approve",
+      "target_skill_id": "docker-agent-run",
+      "prompt": "Running my agent is tedious because it asks approval for every tool call. Make it auto-approve the safe stuff.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Make-my-agent-auto-approve is the description's quoted oblique trigger for safety modes.",
+      "source_file": "skills/docker-agent-run/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "5b6870c4d34c72e6030e543f3e4a6e5e2b351c14d5d4162fa3b306c8eac3bc10",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-agent-run-pos-02-missing-api-key",
+      "target_skill_id": "docker-agent-run",
+      "prompt": "Why can't my agent see my OPENAI_API_KEY when I run it? It works fine in my shell.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "The why-can't-my-agent-see-my-API-key phrasing is quoted verbatim in the description.",
+      "source_file": "skills/docker-agent-run/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "5b6870c4d34c72e6030e543f3e4a6e5e2b351c14d5d4162fa3b306c8eac3bc10",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-agent-run-pos-03-run-safely-isolated",
+      "target_skill_id": "docker-agent-run",
+      "prompt": "I want to run this agent against my repo but safely isolated, so a bad command can't touch the rest of my machine.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Run-this-agent-safely with isolation maps to --sandbox and safety modes owned by this skill.",
+      "source_file": "skills/docker-agent-run/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "5b6870c4d34c72e6030e543f3e4a6e5e2b351c14d5d4162fa3b306c8eac3bc10",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }
