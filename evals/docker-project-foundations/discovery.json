@@ -30,6 +30,51 @@
       "description_sha256": "671d51e790e5ad306c0c015a8d2c84cc55554a7d3a9a5584f3ef025cbd8250d6",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-project-foundations-pos-01-new-service-no-docker",
+      "target_skill_id": "docker-project-foundations",
+      "prompt": "I have a new FastAPI service with just a requirements.txt. Set it up so my teammates can run it locally without installing Python or Postgres on their machines.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Containerized local development without host installs is the description's core oblique trigger; no Docker file exists yet.",
+      "source_file": "skills/docker-project-foundations/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "671d51e790e5ad306c0c015a8d2c84cc55554a7d3a9a5584f3ef025cbd8250d6",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-project-foundations-pos-02-dockerize-explicit",
+      "target_skill_id": "docker-project-foundations",
+      "prompt": "Dockerize this Node.js project: I need a Dockerfile, a compose file, and whatever else is best practice.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Explicit Dockerize-a-project request covering the initial scaffold the skill owns.",
+      "source_file": "skills/docker-project-foundations/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "671d51e790e5ad306c0c015a8d2c84cc55554a7d3a9a5584f3ef025cbd8250d6",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-project-foundations-pos-03-add-cache-dependency",
+      "target_skill_id": "docker-project-foundations",
+      "prompt": "Our app now needs Redis for sessions. There's no container setup in the repo yet - what's the cleanest way to add it for local dev?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Adding a cache dependency to a project with no Docker setup is an initial-scaffold need named in the description.",
+      "source_file": "skills/docker-project-foundations/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "671d51e790e5ad306c0c015a8d2c84cc55554a7d3a9a5584f3ef025cbd8250d6",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }

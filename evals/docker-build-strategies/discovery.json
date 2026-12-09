@@ -15,6 +15,51 @@
       "description_sha256": "f9473c6bacbee230966ba9d88d6973b6a5408e7c5086024678d8accb2271118a",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-build-strategies-pos-01-image-too-large",
+      "target_skill_id": "docker-build-strategies",
+      "prompt": "My Docker image is over 2GB and every build takes forever. How do I fix that?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "The too-large/slow-build phrasing is quoted verbatim in the description as an oblique trigger.",
+      "source_file": "skills/docker-build-strategies/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "f9473c6bacbee230966ba9d88d6973b6a5408e7c5086024678d8accb2271118a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-build-strategies-pos-02-harden-production",
+      "target_skill_id": "docker-build-strategies",
+      "prompt": "Review this Dockerfile before we ship: I want it hardened for production, running as non-root, with no build tools left in the final image.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Hardening and non-root production images are named capabilities of the skill.",
+      "source_file": "skills/docker-build-strategies/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "f9473c6bacbee230966ba9d88d6973b6a5408e7c5086024678d8accb2271118a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-build-strategies-pos-03-layer-caching",
+      "target_skill_id": "docker-build-strategies",
+      "prompt": "Every time I change one source file the whole docker build reruns npm install from scratch. What am I doing wrong?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Layer-caching misuse on a Dockerfile build is core optimizing-Dockerfiles territory.",
+      "source_file": "skills/docker-build-strategies/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "f9473c6bacbee230966ba9d88d6973b6a5408e7c5086024678d8accb2271118a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }
