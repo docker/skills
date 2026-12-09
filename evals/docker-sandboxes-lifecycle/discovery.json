@@ -1,0 +1,35 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-007-lifecycle-agent-sandbox",
+      "target_skill_id": "docker-sandboxes-lifecycle",
+      "prompt": "How do I set the safety mode and --worktree option for docker agent run --sandbox?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-agent-run",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The request uses Docker Agent, not the standalone sbx lifecycle CLI.",
+      "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
+      "exclusion_text": "The task is running `docker agent run --sandbox` or managing its\n  `docker agent sandbox` allowlist — use `docker-agent-run`",
+      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-008-lifecycle-kit-authoring",
+      "target_skill_id": "docker-sandboxes-lifecycle",
+      "prompt": "I am defining a v3 kit spec.yaml; where should credentials and network permissions go?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-sandboxes-kits",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The request is kit content authoring, not sandbox lifecycle management.",
+      "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
+      "exclusion_text": "The task is authoring, packaging, signing, or composing a kit `spec.yaml`\n  — use `docker-sandboxes-kits`",
+      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

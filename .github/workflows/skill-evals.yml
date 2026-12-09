@@ -116,8 +116,10 @@ jobs:
             exit 0
           fi
           
-          # Extract specific skills that changed: skill content or anything in its evals/<skill>/ directory
-          SKILLS=$(echo "$CHANGED_FILES" | sed -nE 's|^skills/([^/]+)/.*|\1|p; s|^evals/([^/]+)/.*|\1|p' | sort -u | grep -vE '^(docker-destructive-guardrails|docker-sandboxes-kits)$' || true)
+          # Extract specific skills that changed: skill content or anything in its evals/<skill>/ directory.
+          # Discovery datasets (evals/<id>/discovery.json, evals/discovery-common/) are graded by
+          # eval_discovery.py, not the judge: they never select a judge-eval job here.
+          SKILLS=$(echo "$CHANGED_FILES" | grep -vE '^evals/[^/]+/discovery\.json$|^evals/discovery-common/' | sed -nE 's|^skills/([^/]+)/.*|\1|p; s|^evals/([^/]+)/.*|\1|p' | sort -u | grep -vE '^(docker-destructive-guardrails|docker-sandboxes-kits)$' || true)
           INVALID=$(printf '%s\n' "$SKILLS" | grep -vE "$SKILL_ID_RE" | grep -v '^$' || true)
           if [ -n "$INVALID" ]; then
             echo "::warning::Ignoring changed skill directories or runbooks whose names are not valid skill ids"

@@ -1,0 +1,20 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-019-docs-specific-compose",
+      "target_skill_id": "docker-docs",
+      "prompt": "The depends_on health condition in this Compose file is not behaving correctly; debug the service startup order.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-compose-patterns",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The task is owned by a specific Compose procedure.",
+      "source_file": "skills/docker-docs/SKILL.md",
+      "exclusion_text": "A more specific Docker skill owns the workflow: `docker-project-foundations`,\n  `docker-build-strategies`, `docker-compose-patterns`,\n  `docker-sandboxes-lifecycle`, `docker-sandboxes-network-credentials`,\n  `docker-sandboxes-kits`, `docker-agent-config`,\n  `docker-agent-run`, `docker-agent-deploy`, or\n  `docker-destructive-guardrails`. Use that skill for the procedure, and use\n  this one only to check a detail against current docs.",
+      "description_sha256": "8ffff4b767b8c055d712525050d51b090e13927d8df98dea621dcd72d7ce87d5",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

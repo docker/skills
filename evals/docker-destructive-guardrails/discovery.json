@@ -1,0 +1,35 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-021-guardrails-compose-cleanup",
+      "target_skill_id": "docker-destructive-guardrails",
+      "prompt": "In this Compose project, which docker compose down -v options remove named volumes?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-compose-patterns",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The destructive operation is Compose-specific.",
+      "source_file": "skills/docker-destructive-guardrails/SKILL.md",
+      "exclusion_text": "The destructive command in question is Compose-specific (`docker compose down -v`, `docker compose rm -v`, `docker volume rm`/`docker volume prune` in a Compose project) — use `docker-compose-patterns` directly",
+      "description_sha256": "d5a629f9d0f71a5e36fefebd2202231cee50a0d9a12cd2b50c31a531537de154",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-022-guardrails-dockerfile-authoring",
+      "target_skill_id": "docker-destructive-guardrails",
+      "prompt": "Review this Dockerfile for a cache mount that may leave build secrets in a layer.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-build-strategies",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "No deletion or cleanup operation is involved.",
+      "source_file": "skills/docker-destructive-guardrails/SKILL.md",
+      "exclusion_text": "The task is authoring or reviewing a Dockerfile or `compose.yaml` with no cleanup or deletion involved",
+      "description_sha256": "d5a629f9d0f71a5e36fefebd2202231cee50a0d9a12cd2b50c31a531537de154",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

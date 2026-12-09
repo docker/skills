@@ -1,0 +1,35 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-009-network-docker-agent-sandbox",
+      "target_skill_id": "docker-sandboxes-network-credentials",
+      "prompt": "My docker agent run --sandbox cannot call a private API; where do I configure its allowlist?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-agent-run",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The request explicitly uses Docker Agent sandbox configuration.",
+      "source_file": "skills/docker-sandboxes-network-credentials/SKILL.md",
+      "exclusion_text": "The task is running `docker agent run --sandbox` or managing its\n  `docker agent sandbox` allowlist — use `docker-agent-run`",
+      "description_sha256": "9e2599e31575fa369510000276129627e649b152de8968e3892841e6ca5452a3",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-010-network-lifecycle-create",
+      "target_skill_id": "docker-sandboxes-network-credentials",
+      "prompt": "Create a named standalone sbx sandbox for a separate worktree, then keep it running.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-sandboxes-lifecycle",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The request creates and manages a sandbox rather than configuring policy or credentials.",
+      "source_file": "skills/docker-sandboxes-network-credentials/SKILL.md",
+      "exclusion_text": "The task is creating, reattaching to, or removing a sandbox itself — use\n  `docker-sandboxes-lifecycle`",
+      "description_sha256": "9e2599e31575fa369510000276129627e649b152de8968e3892841e6ca5452a3",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}

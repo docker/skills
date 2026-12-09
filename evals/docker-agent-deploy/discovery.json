@@ -1,0 +1,35 @@
+{
+  "schema": "discovery/v1",
+  "cases": [
+    {
+      "case_id": "nc-017-agent-deploy-config",
+      "target_skill_id": "docker-agent-deploy",
+      "prompt": "I need to add a model provider and toolset to agent.yaml before changing deployment settings.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-agent-config",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The primary task is agent configuration authoring.",
+      "source_file": "skills/docker-agent-deploy/SKILL.md",
+      "exclusion_text": "The task is authoring the agent.yaml itself (models, toolsets, sub_agents) — use `docker-agent-config`",
+      "description_sha256": "d339fe624859ff93f56c800e9a1a460d23f71bc54f1d84f3c01d834163b10314",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-018-agent-deploy-run",
+      "target_skill_id": "docker-agent-deploy",
+      "prompt": "What flag makes docker agent run automatically approve tool calls?",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-agent-run",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "The task is an interactive run configuration, not deployment.",
+      "source_file": "skills/docker-agent-deploy/SKILL.md",
+      "exclusion_text": "The task is running the agent interactively on a developer's machine, choosing `--safety`/`--sandbox`, or aliases — use `docker-agent-run`",
+      "description_sha256": "d339fe624859ff93f56c800e9a1a460d23f71bc54f1d84f3c01d834163b10314",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    }
+  ]
+}
