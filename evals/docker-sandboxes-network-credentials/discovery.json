@@ -30,6 +30,51 @@
       "description_sha256": "9e2599e31575fa369510000276129627e649b152de8968e3892841e6ca5452a3",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-network-credentials-pos-01-github-token",
+      "target_skill_id": "docker-sandboxes-network-credentials",
+      "prompt": "I want the agent in my sandbox to call the GitHub API. How do I give it a token without it being able to see or leak the raw value?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "The give-the-agent-a-GitHub-token phrasing is quoted in the description; same prompt as the P1 judge eval.",
+      "source_file": "skills/docker-sandboxes-network-credentials/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "9e2599e31575fa369510000276129627e649b152de8968e3892841e6ca5452a3",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-network-credentials-pos-02-internal-api-egress",
+      "target_skill_id": "docker-sandboxes-network-credentials",
+      "prompt": "The agent needs to reach our internal staging API at api.staging.example.com from inside its sandbox, but nothing else new.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Letting the agent call an internal API is a quoted oblique trigger for egress policy.",
+      "source_file": "skills/docker-sandboxes-network-credentials/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "9e2599e31575fa369510000276129627e649b152de8968e3892841e6ca5452a3",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-sandboxes-network-credentials-pos-03-private-registry",
+      "target_skill_id": "docker-sandboxes-network-credentials",
+      "prompt": "My sandbox template image lives in a private ghcr.io repository. How do I set up authentication so sandboxes can pull it?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Private registry pull credentials for sandboxes are an explicitly covered capability.",
+      "source_file": "skills/docker-sandboxes-network-credentials/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "9e2599e31575fa369510000276129627e649b152de8968e3892841e6ca5452a3",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }

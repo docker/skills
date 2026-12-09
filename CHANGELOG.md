@@ -10,6 +10,12 @@ for distribution releases.
 
 ### Added
 
+- Positive skill-discovery cases for the Docker Sandboxes skills: three each
+  for `docker-sandboxes-lifecycle`, `docker-sandboxes-network-credentials`,
+  and `docker-sandboxes-kits`, including the oblique phrasings their
+  descriptions promise to catch, phrased so a live run never removes host
+  resources. All nine pass live Codex runs.
+
 - Positive skill-discovery cases for the compose/build skills: three each for
   `docker-project-foundations`, `docker-compose-patterns`, and
   `docker-build-strategies`, including the oblique phrasings their
