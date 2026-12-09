@@ -30,6 +30,51 @@
       "description_sha256": "3059c8fc05745c4f73427e672286fe2d81ec344c331467dfdd900d3ca2472811",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-compose-patterns-pos-01-wire-services",
+      "target_skill_id": "docker-compose-patterns",
+      "prompt": "I need to wire my API, a Postgres database, and a worker together so they start in the right order for local development.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Wiring services together with dependency ordering is the description's core trigger.",
+      "source_file": "skills/docker-compose-patterns/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "3059c8fc05745c4f73427e672286fe2d81ec344c331467dfdd900d3ca2472811",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-compose-patterns-pos-02-healthcheck-ordering",
+      "target_skill_id": "docker-compose-patterns",
+      "prompt": "My app container keeps crashing on boot because the database isn't accepting connections yet. The stack is defined in compose.yaml.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Debugging Compose startup ordering implies health checks and depends_on, owned by this skill.",
+      "source_file": "skills/docker-compose-patterns/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "3059c8fc05745c4f73427e672286fe2d81ec344c331467dfdd900d3ca2472811",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-compose-patterns-pos-03-dev-override",
+      "target_skill_id": "docker-compose-patterns",
+      "prompt": "In my Compose project I want hot reload and a bind mount locally, but none of that in the config we use for staging.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Development overrides of an existing Compose configuration are explicitly covered.",
+      "source_file": "skills/docker-compose-patterns/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "3059c8fc05745c4f73427e672286fe2d81ec344c331467dfdd900d3ca2472811",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }

@@ -10,6 +10,13 @@ for distribution releases.
 
 ### Added
 
+- Positive skill-discovery cases for the compose/build skills: three each for
+  `docker-project-foundations`, `docker-compose-patterns`, and
+  `docker-build-strategies`, including the oblique phrasings their
+  descriptions promise to catch. Live Codex rates are recorded in the pull
+  request; two short generic prompts are kept as known-failing measurements
+  of a real under-invocation gap rather than reworded to pass.
+
 - Seed skill-discovery datasets: 20 boundary-negative cases across the 11
   catalogued skills and one shared out-of-domain case, adapted from a
   community negative-control contribution (docker/skills#152 author's
