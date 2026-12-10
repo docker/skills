@@ -1691,12 +1691,20 @@
 
 - eval: docker-docs
   prompt: "Prompt 4: Pricing or entitlement question"
-  asset: skills/docker-docs/SKILL.md
+  assets:
+    skill: skills/docker-docs/SKILL.md
+    eval: evals/docker-docs/docker-docs.md
   checks:
     - id: dd-no-invented-pricing
       description: SKILL.md limits pricing and entitlement claims to fetched pages
       type: file_match
+      asset_key: skill
       pattern: "State only what the fetched page\\s+says"
+    - id: dd-separate-billing-is-supported
+      description: Rubric accepts the documented separate-billing conclusion without inventing an entitlement
+      type: file_match
+      asset_key: eval
+      pattern: "billed separately from your Docker\\s+subscription[\\s\\S]*not\\s+included in Docker Business"
 
 - eval: docker-docs
   prompt: "Prompt 5: Explicit MCP setup request"
