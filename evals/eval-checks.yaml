@@ -1391,6 +1391,21 @@
       type: file_match
       asset_key: integration
       pattern: 'exec policy-check sh -c .test "\$\(printenv ANTHROPIC_API_KEY; echo x\)" = "\$\(printf "proxy-managed\\nx"\)".'
+    - id: sn-deny-is-sandbox-scoped
+      description: Runbook puts the precedence deny in the sandbox scope, not the global allow's scope
+      type: file_match
+      asset_key: integration
+      pattern: 'policy deny network --sandbox policy-check example\.com'
+    - id: sn-no-same-scope-deny
+      description: Runbook never adds a global deny that conflicts with the global allow in the same scope
+      type: file_must_not_match
+      asset_key: integration
+      pattern: '^sbx .* policy deny network example\.com$'
+    - id: sn-same-scope-conflict-documented
+      description: Runbook explains that opposite rules in one scope are refused
+      type: file_match
+      asset_key: integration
+      pattern: 'same\s+scope would be refused'
 
 # ─── docker-destructive-guardrails ───────────────────────────────────────────
 
