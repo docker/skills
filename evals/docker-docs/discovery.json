@@ -15,6 +15,51 @@
       "description_sha256": "8ffff4b767b8c055d712525050d51b090e13927d8df98dea621dcd72d7ce87d5",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-docs-pos-01-does-docker-support",
+      "target_skill_id": "docker-docs",
+      "prompt": "Does Docker Scout support exporting SBOMs for images built with Buildx, and is that in the current docs?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "A does-Docker-support question about a product no more specific skill owns must route to the docs skill.",
+      "source_file": "skills/docker-docs/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "8ffff4b767b8c055d712525050d51b090e13927d8df98dea621dcd72d7ce87d5",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-docs-pos-02-whats-the-flag",
+      "target_skill_id": "docker-docs",
+      "prompt": "What's the current flag for limiting Docker Model Runner's GPU memory usage? I don't trust my memory of it.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "What's-the-flag-for phrasing with an explicit currency concern is the description's quoted trigger.",
+      "source_file": "skills/docker-docs/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "8ffff4b767b8c055d712525050d51b090e13927d8df98dea621dcd72d7ce87d5",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-docs-pos-03-still-right-way",
+      "target_skill_id": "docker-docs",
+      "prompt": "Is mounting the DHI attestation bundle still the right way to verify a Docker Hardened Image, or did that change recently?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Is-this-still-the-right-way questions require answering from current docs instead of memory.",
+      "source_file": "skills/docker-docs/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "8ffff4b767b8c055d712525050d51b090e13927d8df98dea621dcd72d7ce87d5",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }
