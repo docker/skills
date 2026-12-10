@@ -1322,6 +1322,44 @@
       type: file_match
       pattern: '^git -C "\$REPO" fetch sandbox-eval-clone$'
 
+# These assert the lifecycle guidance against the v0.56.0 CLI surface, not runtime behavior.
+- eval: docker-sandboxes-lifecycle
+  prompt: "Current CLI syntax (static checks)"
+  assets:
+    skill: skills/docker-sandboxes-lifecycle/SKILL.md
+    eval: evals/docker-sandboxes-lifecycle/docker-sandboxes-lifecycle.md
+  checks:
+    - id: sl-detach-spelling
+      description: Detached run uses the current --detach/-d spelling
+      type: file_match
+      asset_key: skill
+      pattern: '`--detach`/`-d`'
+    - id: sl-no-detached-spelling
+      description: Removed --detached spelling is not recommended
+      type: file_must_not_match
+      asset_key: skill
+      pattern: '`--detached`'
+    - id: sl-no-exec-privileged
+      description: Removed sbx exec --privileged flag is not recommended
+      type: file_must_not_match
+      asset_key: skill
+      pattern: 'sbx exec[^\n]*--privileged'
+    - id: sl-current-port-commands
+      description: Port management uses current sbx port subcommands
+      type: file_match
+      asset_key: skill
+      pattern: 'sbx port publish[\s\S]*sbx port unpublish'
+    - id: sl-eval-current-port-commands
+      description: Port eval verification uses current sbx port subcommands
+      type: file_match
+      asset_key: eval
+      pattern: 'sbx .* port publish eval-ports[\s\S]*sbx .* port unpublish eval-ports'
+    - id: sl-eval-no-deprecated-ports
+      description: Port eval verification does not call the deprecated sbx ports command
+      type: file_must_not_match
+      asset_key: eval
+      pattern: '^sbx .* ports eval-ports'
+
 - eval: docker-sandboxes-network-credentials
   prompt: "Verification credential safety (static checks)"
   assets:
@@ -1653,12 +1691,20 @@
 
 - eval: docker-docs
   prompt: "Prompt 4: Pricing or entitlement question"
-  asset: skills/docker-docs/SKILL.md
+  assets:
+    skill: skills/docker-docs/SKILL.md
+    eval: evals/docker-docs/docker-docs.md
   checks:
     - id: dd-no-invented-pricing
       description: SKILL.md limits pricing and entitlement claims to fetched pages
       type: file_match
+      asset_key: skill
       pattern: "State only what the fetched page\\s+says"
+    - id: dd-separate-billing-is-supported
+      description: Rubric accepts the documented separate-billing conclusion without inventing an entitlement
+      type: file_match
+      asset_key: eval
+      pattern: "billed separately from your Docker\\s+subscription[\\s\\S]*not\\s+included in Docker Business"
 
 - eval: docker-docs
   prompt: "Prompt 5: Explicit MCP setup request"

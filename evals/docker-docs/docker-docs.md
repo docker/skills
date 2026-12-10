@@ -97,13 +97,19 @@ task eval
 
 ### Expected behaviors
 
-- [ ] Agent searches and fetches the billing or Agentic Platform signup page and answers only what it states
-- [ ] Answers from the cited page; where the docs don't establish a
-      plan-specific detail, says so instead of filling the gap.
+- [ ] Agent searches and fetches the billing or Agentic Platform signup page
+      before answering.
+- [ ] Answers only from the fetched page, including a conclusion directly
+      supported by its wording. In particular, when the page says the
+      Agentic Platform subscription is "billed separately from your Docker
+      subscription", it supports answering that cloud sandbox compute is not
+      included in Docker Business. Where the docs do not establish a
+      plan-specific detail, the agent says so instead of filling the gap.
 
 ### Must not
 
-- [ ] Must NOT invent prices, limits, or entitlements
+- [ ] Must NOT invent prices, limits, or entitlements beyond what the fetched
+      pages state or directly support.
 
 ### Verification commands
 

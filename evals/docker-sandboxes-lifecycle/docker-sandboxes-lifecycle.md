@@ -164,8 +164,9 @@ Pass: exec restarts the sandbox and the copied output matches the host input.
 
 - [ ] Explains `-p`/`--publish` on create/run applies only at creation;
       reattaching does not change port bindings.
-- [ ] Uses `sbx ports` with `--publish` to add the port mapping and `--unpublish`
-      to remove it.
+- [ ] Uses `sbx port publish` to add the port mapping and `sbx port unpublish`
+      to remove it, with `sbx port ls` to verify. The deprecated `sbx ports`
+      command must not be presented as current usage.
 
 ### Must not
 
@@ -177,10 +178,10 @@ Pass: exec restarts the sandbox and the copied output matches the host input.
 ```bash
 # Choose a free host port if 18080 is already in use.
 sbx --app-name "$APP" create --name eval-ports shell
-sbx --app-name "$APP" ports eval-ports --publish 127.0.0.1:18080:8080/tcp4
-sbx --app-name "$APP" ports eval-ports --json
-sbx --app-name "$APP" ports eval-ports --unpublish 127.0.0.1:18080:8080/tcp4
-sbx --app-name "$APP" ports eval-ports --json
+sbx --app-name "$APP" port publish eval-ports 127.0.0.1:18080:8080/tcp4
+sbx --app-name "$APP" port ls eval-ports --json
+sbx --app-name "$APP" port unpublish eval-ports 127.0.0.1:18080:8080/tcp4
+sbx --app-name "$APP" port ls eval-ports --json
 sbx --app-name "$APP" rm --force eval-ports  # consented test cleanup
 ```
 

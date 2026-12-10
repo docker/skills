@@ -71,6 +71,12 @@ for distribution releases.
 
 ### Fixed
 
+- Live sandbox evals now share one explicit `sbx` baseline, currently
+  v0.56.0, instead of the retired 0.50.1 pin in each agent job. The
+  `docker-sandboxes-lifecycle` skill is aligned with that CLI: current
+  built-in agent names, `--detach`, `sbx port publish/ls/unpublish`, the
+  supported `sbx exec` flags, and `sbx prune --filter until=...`. The
+  daily drift check and automated stable-pin upgrades remain separate.
 - `docker-build-strategies` 0.1.5: the verification runbook's `ARG`/`ENV`
   credential checks print only line numbers, and the built-image backstop counts
   credential-like assignments in `docker history` instead of printing every

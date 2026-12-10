@@ -41,6 +41,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Reproducible baseline for both agents. Upgrade automation should propose a
+  # new stable pin in a PR; evals must not resolve "latest" at runtime.
+  SBX_VERSION: "0.56.0"
+
 concurrency:
   group: skill-evals-${{ github.ref }}
   cancel-in-progress: true
@@ -153,7 +158,6 @@ jobs:
         skill: ${{ fromJson(needs.detect-changes.outputs.skills) }}
     env:
       CLAUDE_CODE_VERSION: "2.1.334"
-      SBX_VERSION: "0.50.1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -264,7 +268,6 @@ jobs:
         skill: ${{ fromJson(needs.detect-changes.outputs.skills) }}
     env:
       CODEX_VERSION: "0.166.0"
-      SBX_VERSION: "0.50.1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
