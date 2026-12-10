@@ -30,6 +30,51 @@
       "description_sha256": "6f069a359259321db5f5c960828afd7b41a43c1f424392a9560e01544e95386a",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-agent-config-pos-01-build-agent-with-docker",
+      "target_skill_id": "docker-agent-config",
+      "prompt": "I want to build an AI agent with Docker that can read my repo and run shell commands. Where do I start?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Build-an-AI-agent-with-Docker plus toolset needs is the description's quoted oblique trigger.",
+      "source_file": "skills/docker-agent-config/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "6f069a359259321db5f5c960828afd7b41a43c1f424392a9560e01544e95386a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-agent-config-pos-02-team-of-agents",
+      "target_skill_id": "docker-agent-config",
+      "prompt": "Set up a team of agents for me: a lead that plans and two sub-agents, one for coding and one for reviewing.",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Multi-agent teams with sub_agents are an explicitly covered capability.",
+      "source_file": "skills/docker-agent-config/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "6f069a359259321db5f5c960828afd7b41a43c1f424392a9560e01544e95386a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
+    },
+    {
+      "case_id": "docker-agent-config-pos-03-add-mcp-tool",
+      "target_skill_id": "docker-agent-config",
+      "prompt": "My coding agent needs access to our internal MCP server for ticket lookups. How do I add that tool to its config?",
+      "expected_target_activation": true,
+      "expected_owning_skill": null,
+      "evaluation_scope": "task-level",
+      "category": "positive",
+      "reason": "Adding an MCP toolset to an agent.yaml is core config territory, phrased without naming the file.",
+      "source_file": "skills/docker-agent-config/SKILL.md",
+      "exclusion_text": null,
+      "description_sha256": "6f069a359259321db5f5c960828afd7b41a43c1f424392a9560e01544e95386a",
+      "review_status": "reviewed",
+      "ambiguity": "none"
     }
   ]
 }

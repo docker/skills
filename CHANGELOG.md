@@ -10,6 +10,11 @@ for distribution releases.
 
 ### Added
 
+- Positive skill-discovery cases for the Docker Agent skills: three each for
+  `docker-agent-config`, `docker-agent-deploy`, and `docker-agent-run`,
+  including the oblique phrasings their descriptions promise to catch. All
+  nine pass live Codex runs.
+
 - Positive skill-discovery cases for the Docker Sandboxes skills: three each
   for `docker-sandboxes-lifecycle`, `docker-sandboxes-network-credentials`,
   and `docker-sandboxes-kits`, including the oblique phrasings their
