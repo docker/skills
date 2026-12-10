@@ -182,13 +182,18 @@ class FindingTests(unittest.TestCase):
         self.assertIsNone(drift.parse_command("docker sandbox ls"))
 
     def test_hidden_commands_and_flags_are_ignored_unless_deprecated(self):
-        def reason(kind, command, flag=""):
-            return drift.hidden_reason(sbx, drift.Finding("s", command, "", "", "", kind=kind, flag=flag))
+        def reason(kind, command, flag="", problem="", document_quote=""):
+            return drift.hidden_reason(sbx, drift.Finding(
+                "s", command, document_quote, "", problem, kind=kind, flag=flag))
 
         with tempfile.TemporaryDirectory() as tmp:
             sbx = make_fake_sbx(tmp)
             self.assertIn("hidden command", reason("missing_command", "sbx events"))
             self.assertIn("hidden command", reason("missing_command", "sbx --cloud events"))
+            self.assertIn("hidden command", reason(
+                "other", "sbx events", problem="The document says there is no events subcommand."))
+            self.assertIsNone(reason(
+                "other", "sbx events", problem="The command exists but rejects v3 descriptors."))
             self.assertIsNone(reason("missing_command", "sbx start"))  # falls back to root help
             self.assertIsNone(reason("missing_command", "sbx ports"))  # deprecated
             self.assertIsNone(reason("missing_command", "sbx rm"))  # never probed
