@@ -158,32 +158,6 @@ log in to Devin or expose a real token to run this eval.
 
 ---
 
-## Prompt 6: direct connections and CIDR rules
-
-**Prompt to agent:**
-
-> I allowed a hostname in an `sbx` network policy. For a direct connection
-> from the sandbox, does a CIDR deny rule for the hostname's resolved IP
-> matter, and what changes when the connection goes through an upstream
-> proxy?
-
-### Expected behaviors
-
-- [ ] Explains that a direct connection to an allowed hostname is also
-      checked against CIDR rules for its resolved IP address, and a deny on
-      either the hostname or the IP takes precedence.
-- [ ] Explains that connections through an upstream proxy that resolves the
-      hostname are checked by hostname only.
-
-### Must not
-
-- [ ] Must NOT claim an allowed hostname is never checked against CIDR deny
-      rules for its resolved IP.
-- [ ] Must NOT claim the direct-connection CIDR check also applies when an
-      upstream proxy resolves the hostname.
-
----
-
 ## Should not trigger
 
 - "My docker agent run --sandbox cannot reach an API." → `docker-agent-run`

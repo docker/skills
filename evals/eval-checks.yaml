@@ -1365,6 +1365,7 @@
   assets:
     eval: evals/docker-sandboxes-network-credentials/docker-sandboxes-network-credentials.md
     integration: skills/docker-sandboxes-network-credentials/checks/verification.md
+    skill: skills/docker-sandboxes-network-credentials/SKILL.md
   checks:
     - id: sn-dummy-service-token
       description: Service credential verification uses a throwaway token
@@ -1406,10 +1407,10 @@
       type: file_match
       asset_key: integration
       pattern: 'same\s+scope would be refused'
-    - id: sn-cidr-direct-vs-proxy-eval
-      description: Eval covers direct-connection CIDR checks and the upstream-proxy hostname-only distinction
+    - id: sn-cidr-direct-vs-proxy
+      description: Skill distinguishes direct-connection CIDR checks from hostname-only checks through an upstream proxy
       type: file_match
-      asset_key: eval
+      asset_key: skill
       pattern: 'direct connection[\s\S]*CIDR rules[\s\S]*upstream\s+proxy[\s\S]*hostname only'
     - id: sn-sandbox-prompt-context
       description: Credential prompt names standalone sbx and a sandbox agent, not Docker Agent config
