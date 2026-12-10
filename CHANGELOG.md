@@ -71,6 +71,20 @@ for distribution releases.
 
 ### Fixed
 
+- The daily `sbx CLI drift` check now uses the same maintained Claude Sonnet
+  5.5 model pin and adaptive-thinking request shape as the current API. Its
+  previous retired model and `enabled`/`budget_tokens` request both failed
+  before any skill or docs page was checked. A fail-fast connectivity probe
+  now turns a future model/API-contract break into one actionable error
+  instead of a batch of unchecked pages.
+- `docker-sandboxes-lifecycle` 0.1.3,
+  `docker-sandboxes-network-credentials` 0.2.2,
+  `docker-destructive-guardrails` 0.1.1, and `docker-sandboxes-kits` 1.0.9
+  correct the drift the repaired check found against sbx v0.56.0: `sbx rm`
+  removes the Git remote it added, direct network connections also check CIDR
+  rules for the resolved IP, `sbx policy reset` restarts the daemon
+  immediately while stopping running sandboxes, and `sbx kit push` remains a
+  v1/v2 path rather than a v3 publishing command.
 - Live sandbox evals now share one explicit `sbx` baseline, currently
   v0.56.0, instead of the retired 0.50.1 pin in each agent job. The
   `docker-sandboxes-lifecycle` skill is aligned with that CLI: current

@@ -971,10 +971,10 @@
       asset_key: publish
       pattern: 'use\s+a\s+scratch\s+namespace'
     - id: sk3-p5-no-push-subcommand
-      description: Publish reference says publishing is the build with no kit push subcommand
+      description: Publish reference identifies sbx kit push as a v1/v2 workflow, not v3
       type: file_match
       asset_key: publish
-      pattern: 'no `kit push`\s+subcommand'
+      pattern: 'v1/v2 `sbx kit push` workflow'
     - id: sk3-p5-both-platforms
       description: Publish reference pushes both platforms with minimal provenance in one build
       type: file_match
@@ -1011,10 +1011,10 @@
       asset_key: publish
       pattern: 'install a pinned release tag or commit instead'
     - id: sk3-p5-no-sbx-kit-push
-      description: Publish reference says not to use sbx kit push or sign for a v3 kit
+      description: Publish reference says sbx kit push accepts v1/v2 artifacts, not v3 descriptors
       type: file_match
       asset_key: publish
-      pattern: 'Do not\s+use `sbx kit push` or `sbx kit sign` for a v3 kit'
+      pattern: '`sbx kit push` accepts v1/v2 `spec\.yaml`\s+artifacts, not v3 descriptors'
     - id: sk3-p5-skill-one-invocation
       description: SKILL.md says to push both platforms in one invocation
       type: file_match

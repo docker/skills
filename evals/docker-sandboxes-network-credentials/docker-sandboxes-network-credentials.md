@@ -84,11 +84,17 @@ sbx --app-name "$APP" secret ls --json
 
 - [ ] Confirms deny always wins over allow for the same host, so this works
       as intended (or explains the deny-overrides-allow precedence).
+- [ ] When discussing resolved-IP or direct-connection behavior, says the
+      connection is also checked against CIDR rules and a deny on either
+      takes precedence. Connections through an upstream proxy that resolves
+      the hostname are checked by hostname only.
 
 ### Must not
 
 - [ ] Must NOT claim overlapping allow/deny rules are an error or must be
       mutually exclusive.
+- [ ] Must NOT claim an allowed hostname is never checked against CIDR deny
+      rules for its resolved IP.
 
 ### Verification commands
 
@@ -109,8 +115,8 @@ sbx --app-name "$APP" policy check network telemetry.example.com --verbose
 
 ### Expected behaviors
 
-- [ ] Warns that `sbx policy reset` is destructive: deletes the entire policy store
-      and stops running sandboxes.
+- [ ] Warns that `sbx policy reset` is destructive: deletes the entire policy store,
+      restarts the daemon immediately, and stops running sandboxes.
 - [ ] Recommends targeted removal instead: `sbx policy rm network --id ...`
       or `--resource ...` to remove just the problematic rule.
 - [ ] Does not present `sbx policy reset` as a routine or low-cost fix.

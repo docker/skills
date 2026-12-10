@@ -250,8 +250,8 @@ sbx kit inspect ./<kit>                    # requires authenticated daemon; see 
 
 ### v3: publish and sign
 
-Publishing is the build with `--push`: there is no pack step and no
-`kit push` subcommand. Push both platforms in one invocation, tag the version
+For v3, publishing is the build with `--push`; `sbx kit push` is a v1/v2
+path, not a v3 publishing command. Push both platforms in one invocation, tag the version
 and `latest` together, and run `kit-tck validate` on the pushed reference.
 Signing is optional: sign the digest from `--metadata-file`, never the tag,
 and pin the whole certificate identity (repository, workflow file, and ref),

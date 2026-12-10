@@ -57,10 +57,14 @@ SKIP_COMMANDS = {"help", "completion"}
 # Never probe an unlisted command path containing these words: if it ignored
 # --help it would run
 DESTRUCTIVE_WORDS = {"rm", "remove", "delete", "reset", "prune", "logout", "stop", "clean"}
-DEFAULT_MODEL = "claude-sonnet-4-5-20250929"
+# Share the live-eval judge's maintained model pin: a retired model here makes
+# the daily drift gate fail without checking a single document.
+DEFAULT_MODEL = eval_judge.SONNET_MODEL
 MAX_BATCH_CHARS = 60_000
 MAX_OUTPUT_TOKENS = 32_000
-THINKING_TOKENS = 16_000
+# Sonnet 5.5 uses adaptive thinking; the old enabled+budget_tokens shape is
+# rejected with HTTP 400.
+THINKING_EFFORT = "high"
 LLM_ATTEMPTS = 3
 USER_AGENT = "docker-skills-sbx-drift-check"
 # Never handed to the sbx binary under test
@@ -294,6 +298,10 @@ Do NOT report:
 - placeholders such as NAME, <sandbox>, or PATH, or shortened illustrative output;
 - usage that the help's examples merely do not show (such as a `--` separator),
   or limitations and behavior the help does not mention;
+- historical, migration, or provenance notes that explicitly identify a
+  command or flag as old, removed, or deprecated. Report deprecated usage only
+  when the document presents it as current guidance rather than describing
+  that status;
 - behavior the help does not state either way. Report only contradictions the
   help text states explicitly; when unsure, do not report.
 
@@ -355,7 +363,8 @@ def call_model(head: str, body: str, model: str) -> dict[str, Any]:
     payload = json.dumps({
         "model": model,
         "max_tokens": MAX_OUTPUT_TOKENS,
-        "thinking": {"type": "enabled", "budget_tokens": THINKING_TOKENS},
+        "thinking": {"type": "adaptive"},
+        "output_config": {"effort": THINKING_EFFORT},
         "stream": True,
         "messages": [
             {"role": "user", "content": [
@@ -380,6 +389,21 @@ def call_model(head: str, body: str, model: str) -> dict[str, Any]:
     except urllib.error.HTTPError as e:
         raise eval_judge.JudgeAPIError(e.code, e.read().decode() if e.fp else "") from e
     return eval_judge.parse_judge_json(text)
+
+
+def probe_model(model: str) -> None:
+    """Fail fast when the configured model is unavailable or its request shape is rejected."""
+    try:
+        reply = call_model(
+            "You are a connectivity check. Reply with JSON only.",
+            'Return exactly {"findings": []}',
+            model,
+        )
+    except (eval_judge.JudgeAPIError, OSError, json.JSONDecodeError) as e:
+        raise DriftError(f"model {model} is unavailable: {e}") from e
+    if not isinstance(reply, dict):
+        raise DriftError(f"model {model} returned a non-object reply during the connectivity check")
+    print(f"model: {model} (connectivity check passed)", flush=True)
 
 
 def check_batch(sbx: str, help_text: str, version: str, batch: list[Document], model: str) -> list[Finding]:
@@ -440,7 +464,14 @@ def hidden_reason(sbx: str, finding: Finding) -> str | None:
     if parsed is None:
         return None
     mode, path = parsed
-    if finding.kind == "missing_command" and path and not DESTRUCTIVE_WORDS.intersection(path):
+    claim = f"{finding.problem} {finding.document_quote}"
+    claims_missing_command = finding.kind == "missing_command" or re.search(
+        r"\b(?:no|not|never)\b[^.]{0,80}\b(?:command|subcommand)\b"
+        r"|\b(?:does not|doesn't) exist\b|\bno such (?:command|subcommand)\b",
+        claim,
+        re.IGNORECASE,
+    )
+    if claims_missing_command and path and not DESTRUCTIVE_WORDS.intersection(path):
         out = _probe(sbx, [*mode, *path, "--help"])
         if _usage_path(out) != path:
             out = _probe(sbx, [*mode, "help", *path])  # commands that need sign-in for --help
@@ -558,6 +589,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         eval_judge.get_docker_gateway_token()
+        probe_model(args.model)
         findings: list[Finding] = []
         failed: list[str] = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:

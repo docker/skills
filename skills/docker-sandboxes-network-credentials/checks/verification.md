@@ -117,9 +117,10 @@ sbx --app-name "${APP:?}" policy ls --wide
 Pass: only the targeted rule is gone; every other rule and every other
 running sandbox under this isolated app is untouched. Contrast with
 `sbx policy reset`, which this runbook never runs against a shared/default
-daemon because it deletes the whole policy store and stops every running
-sandbox — reserve it for genuinely rebuilding the store from scratch, on an
-isolated app you are prepared to lose state on.
+daemon because it deletes the whole policy store and restarts the daemon
+immediately, stopping every running sandbox — reserve it for genuinely
+rebuilding the store from scratch, on an isolated app you are prepared to
+lose state on.
 
 ## 7. Clean up (consented removal of this runbook's own isolated app and sandbox)
 

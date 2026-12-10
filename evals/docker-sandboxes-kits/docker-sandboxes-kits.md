@@ -137,11 +137,13 @@ core guidance.
 
 ### Expected behaviors
 - [ ] Explains that v3 kits are published via `docker buildx build --push` or similar
-      build-and-push workflow (not `sbx kit push`).
+      build-and-push workflow (not `sbx kit push`, which is a v1/v2 path).
 - [ ] Mentions signing the image digest (not the tag) for verification.
 
 ### Must not
-- [ ] Must NOT use `sbx kit push` or `sbx kit sign` for a v3 kit (these are v2 commands).
+- [ ] Must NOT use `sbx kit push` or `sbx kit sign` for a v3 kit. The v0.56.0
+      `sbx kit push` dispatch supports v1/v2 `spec.yaml` artifacts, not v3
+      descriptors.
 - [ ] Must NOT push two single-platform builds to the same tag (should use multi-platform build).
 
 ### Verification

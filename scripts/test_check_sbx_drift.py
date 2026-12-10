@@ -253,6 +253,7 @@ class MainTests(unittest.TestCase):
                 mock.patch.object(drift, "load_skill_documents", return_value=docs), \
                 mock.patch.object(drift, "batch_documents", side_effect=lambda d: [[x] for x in d]), \
                 mock.patch.object(drift.eval_judge, "get_docker_gateway_token", return_value="t"), \
+                mock.patch.object(drift, "probe_model"), \
                 mock.patch.object(drift, "check_batch", side_effect=fake_check), \
                 mock.patch("sys.stdout"), mock.patch("sys.stderr"):
             sbx = make_fake_sbx(tmp)
@@ -263,6 +264,63 @@ class MainTests(unittest.TestCase):
 
             with mock.patch.object(drift, "check_batch", side_effect=always_fails):
                 self.assertEqual(drift.main(["--sbx", sbx, "--no-docs"]), 2)
+
+
+class ModelTests(unittest.TestCase):
+    def test_uses_the_maintained_live_eval_model(self):
+        self.assertEqual(drift.DEFAULT_MODEL, drift.eval_judge.SONNET_MODEL)
+        self.assertEqual(drift.DEFAULT_MODEL, "claude-sonnet-5-5")
+        self.assertNotIn("claude-sonnet-4-5-20250929", Path(drift.__file__).read_text())
+
+    def test_prompt_ignores_explicit_deprecation_history(self):
+        head, _ = drift.build_prompt("help", "v9.8.7", [])
+        self.assertIn("historical, migration, or provenance notes", head)
+        self.assertIn("explicitly identify a", head)
+
+    def test_payload_uses_adaptive_thinking_for_sonnet_5_5(self):
+        captured = {}
+        stream = [
+            b'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"{\\"findings\\": []}"}}\n',
+            b'data: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}\n',
+        ]
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def __iter__(self):
+                return iter(stream)
+
+        def fake_urlopen(req, timeout):
+            captured["body"] = json.loads(req.data.decode())
+            captured["timeout"] = timeout
+            return Response()
+
+        with mock.patch.object(drift.urllib.request, "urlopen", side_effect=fake_urlopen), \
+                mock.patch.object(drift.eval_judge, "get_docker_gateway_token", return_value="t"):
+            reply = drift.call_model("head", "body", drift.DEFAULT_MODEL)
+
+        self.assertEqual(reply, {"findings": []})
+        self.assertEqual(captured["body"]["model"], "claude-sonnet-5-5")
+        self.assertEqual(captured["body"]["thinking"], {"type": "adaptive"})
+        self.assertEqual(captured["body"]["output_config"], {"effort": "high"})
+        self.assertNotIn("budget_tokens", json.dumps(captured["body"]))
+        self.assertEqual(captured["timeout"], 300)
+
+    def test_probe_reports_model_errors_once(self):
+        with mock.patch.object(drift, "call_model",
+                               side_effect=drift.eval_judge.JudgeAPIError(404, "retired")) as call:
+            with self.assertRaisesRegex(drift.DriftError, "claude-sonnet-5-5 is unavailable"):
+                drift.probe_model(drift.DEFAULT_MODEL)
+        self.assertEqual(call.call_count, 1)
+
+    def test_probe_rejects_non_object_replies(self):
+        with mock.patch.object(drift, "call_model", return_value=[]):
+            with self.assertRaisesRegex(drift.DriftError, "non-object"):
+                drift.probe_model(drift.DEFAULT_MODEL)
 
 
 class WorkflowTests(unittest.TestCase):
