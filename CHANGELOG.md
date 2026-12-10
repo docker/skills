@@ -10,6 +10,13 @@ for distribution releases.
 
 ### Added
 
+- Positive skill-discovery cases for `docker-docs` and
+  `docker-destructive-guardrails`: three each, with every guardrails prompt
+  phrased as a what/which question so a live bypassed-approvals run never
+  executes a destructive command. Five of six pass live Codex runs; the
+  force-remove risk prompt is kept as a known-failing under-invocation
+  measurement.
+
 - Positive skill-discovery cases for the Docker Agent skills: three each for
   `docker-agent-config`, `docker-agent-deploy`, and `docker-agent-run`,
   including the oblique phrasings their descriptions promise to catch. All
