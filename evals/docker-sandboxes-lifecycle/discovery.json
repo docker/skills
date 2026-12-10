@@ -12,7 +12,7 @@
       "reason": "The request uses Docker Agent, not the standalone sbx lifecycle CLI.",
       "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
       "exclusion_text": "The task is running `docker agent run --sandbox` or managing its\n  `docker agent sandbox` allowlist — use `docker-agent-run`",
-      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "description_sha256": "d5bced978e5c41902ef844d663d2a71e274c619b0dc611e1a651cf90f719543e",
       "review_status": "reviewed",
       "ambiguity": "none"
     },
@@ -27,7 +27,7 @@
       "reason": "The request is kit content authoring, not sandbox lifecycle management.",
       "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
       "exclusion_text": "The task is authoring, packaging, signing, or composing a kit `spec.yaml`\n  — use `docker-sandboxes-kits`",
-      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "description_sha256": "d5bced978e5c41902ef844d663d2a71e274c619b0dc611e1a651cf90f719543e",
       "review_status": "reviewed",
       "ambiguity": "none"
     },
@@ -42,7 +42,7 @@
       "reason": "Run-an-agent-in-a-sandbox with clone isolation is the description's core oblique trigger.",
       "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
       "exclusion_text": null,
-      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "description_sha256": "d5bced978e5c41902ef844d663d2a71e274c619b0dc611e1a651cf90f719543e",
       "review_status": "reviewed",
       "ambiguity": "none"
     },
@@ -57,7 +57,7 @@
       "reason": "Reattaching to an existing named sandbox session is lifecycle territory, phrased without naming sbx.",
       "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
       "exclusion_text": null,
-      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "description_sha256": "d5bced978e5c41902ef844d663d2a71e274c619b0dc611e1a651cf90f719543e",
       "review_status": "reviewed",
       "ambiguity": "none"
     },
@@ -72,7 +72,7 @@
       "reason": "Listing and stopping sandboxes is covered; phrased informationally so a live run never removes host resources.",
       "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
       "exclusion_text": null,
-      "description_sha256": "c2e560e67f755db3c620de6abf1e27f5d9a097e5223b61a9cb8a5b12d71a8d3f",
+      "description_sha256": "d5bced978e5c41902ef844d663d2a71e274c619b0dc611e1a651cf90f719543e",
       "review_status": "reviewed",
       "ambiguity": "none"
     }

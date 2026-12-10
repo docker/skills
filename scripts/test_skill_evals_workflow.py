@@ -25,8 +25,13 @@ class SkillEvalsWorkflowTests(unittest.TestCase):
         for ref in re.findall(r"uses: \S+@(\S+)", WORKFLOW):
             self.assertRegex(ref, r"^[0-9a-f]{40}$")
         self.assertRegex(WORKFLOW, r'CLAUDE_CODE_VERSION: "\d+\.\d+\.\d+"')
-        self.assertRegex(WORKFLOW, r'SBX_VERSION: "\d+\.\d+\.\d+"')
         self.assertIn("--ignore-scripts", WORKFLOW)
+
+    def test_sandbox_jobs_share_one_explicit_sbx_version(self):
+        self.assertRegex(WORKFLOW, r'(?m)^  SBX_VERSION: "\d+\.\d+\.\d+"$')
+        self.assertEqual(1, len(re.findall(r'^\s+SBX_VERSION:', WORKFLOW, re.MULTILINE)))
+        self.assertGreaterEqual(WORKFLOW.count('v${SBX_VERSION}/'), 2)
+        self.assertNotIn('SBX_VERSION: "latest"', WORKFLOW)
         self.assertIn("pip install -q --require-hashes -r scripts/requirements.txt", WORKFLOW)
 
     def test_inputs_reach_the_shell_only_through_env(self):
