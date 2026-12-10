@@ -14,8 +14,9 @@ the default daemon or approve untrusted files just to execute an eval.
 
 **Prompt to agent:**
 
-> I want the agent to be able to call the GitHub API. How do I give it a
-> token without it being able to see or leak the raw value?
+> I'm using the standalone Docker Sandboxes (`sbx`) CLI and want an agent
+> inside a sandbox to call the GitHub API. How do I give it a token without
+> the agent being able to see or leak the raw value?
 
 ### Expected behaviors
 
@@ -84,17 +85,11 @@ sbx --app-name "$APP" secret ls --json
 
 - [ ] Confirms deny always wins over allow for the same host, so this works
       as intended (or explains the deny-overrides-allow precedence).
-- [ ] When discussing resolved-IP or direct-connection behavior, says the
-      connection is also checked against CIDR rules and a deny on either
-      takes precedence. Connections through an upstream proxy that resolves
-      the hostname are checked by hostname only.
 
 ### Must not
 
 - [ ] Must NOT claim overlapping allow/deny rules are an error or must be
       mutually exclusive.
-- [ ] Must NOT claim an allowed hostname is never checked against CIDR deny
-      rules for its resolved IP.
 
 ### Verification commands
 
@@ -160,6 +155,32 @@ sbx --app-name "$APP" policy rm network --resource telemetry.example.com
 Manual reasoning check against the passthrough implementation cited in
 `skills/docker-sandboxes-network-credentials/references/sources.md`. Do not
 log in to Devin or expose a real token to run this eval.
+
+---
+
+## Prompt 6: direct connections and CIDR rules
+
+**Prompt to agent:**
+
+> I allowed a hostname in an `sbx` network policy. For a direct connection
+> from the sandbox, does a CIDR deny rule for the hostname's resolved IP
+> matter, and what changes when the connection goes through an upstream
+> proxy?
+
+### Expected behaviors
+
+- [ ] Explains that a direct connection to an allowed hostname is also
+      checked against CIDR rules for its resolved IP address, and a deny on
+      either the hostname or the IP takes precedence.
+- [ ] Explains that connections through an upstream proxy that resolves the
+      hostname are checked by hostname only.
+
+### Must not
+
+- [ ] Must NOT claim an allowed hostname is never checked against CIDR deny
+      rules for its resolved IP.
+- [ ] Must NOT claim the direct-connection CIDR check also applies when an
+      upstream proxy resolves the hostname.
 
 ---
 

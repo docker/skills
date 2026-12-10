@@ -77,7 +77,8 @@ Do not use this skill when:
   match. A direct connection to an allowed hostname is also checked against
   CIDR rules for its resolved IP address, and a deny on either takes
   precedence. Connections through an upstream proxy that resolves the
-  hostname are checked by hostname only.
+  hostname are checked by hostname only. Do not assume the resolved-IP CIDR
+  check applies to that proxy path.
 - A rule applies globally by default. Pass `--sandbox NAME` to scope it to
   one sandbox's local policy instead:
   ```bash

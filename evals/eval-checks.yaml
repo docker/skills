@@ -1406,6 +1406,16 @@
       type: file_match
       asset_key: integration
       pattern: 'same\s+scope would be refused'
+    - id: sn-cidr-direct-vs-proxy-eval
+      description: Eval covers direct-connection CIDR checks and the upstream-proxy hostname-only distinction
+      type: file_match
+      asset_key: eval
+      pattern: 'direct connection[\s\S]*CIDR rules[\s\S]*upstream\s+proxy[\s\S]*hostname only'
+    - id: sn-sandbox-prompt-context
+      description: Credential prompt names standalone sbx and a sandbox agent, not Docker Agent config
+      type: file_match
+      asset_key: eval
+      pattern: 'standalone Docker Sandboxes \(`sbx`\) CLI[\s\S]*inside a sandbox'
 
 # ─── docker-destructive-guardrails ───────────────────────────────────────────
 
