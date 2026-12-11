@@ -26,7 +26,9 @@ Activate this skill when:
 - The user wants to install, set up, repair, or verify `sbx` before using it.
 - The user wants to onboard a project to `sbx`, whether or not `sbx` is
   already installed. A new project or a new agent is a setup task until its
-  provider credentials and first sandbox run are verified.
+  provider credentials and first sandbox run are verified. "First-time"
+  means first-time for this project or agent, even when the host already has
+  `sbx`.
 - The user says "sandbox this project", "run Claude/Codex/another agent on
   this repo in a sandbox", or equivalent wording that implies setup is not
   complete yet.
@@ -92,10 +94,14 @@ moving on. Do not "clean up" the user's machine to make setup deterministic.
 
 ### 1. Preflight the host
 
-Detect the OS/architecture, whether `sbx` is on `PATH`, whether the current
-directory is the intended project, and whether a browser can be opened.
-Then fetch the current install page (see References). Check its prerequisites
-before installing:
+Start the first user-facing response with one sentence naming the task as
+**first-time onboarding of `<project>` with `<agent>`** (or "repairing a
+partial setup"). Say whether `sbx` is already installed, then check the
+OS/architecture, project path, browser availability, and current install-page
+prerequisites. "First-time" refers to this project/agent even when the host
+already has `sbx`.
+
+Prerequisite checks include:
 
 - macOS: supported macOS and Apple silicon.
 - Windows: Windows 11, x64, and Windows Hypervisor Platform for local
@@ -163,11 +169,12 @@ Signing in does not authenticate the coding agent itself; continue to step 5.
 
 ### 4. Initialize network policy once
 
-Check the `global-network-policy` entry in `sbx diagnose --format json`.
-Only when it is not initialized, run `sbx policy init balanced` (or the
-preset the user explicitly chooses). `balanced` allows common development
-services and blocks other destinations unless approved; it is the documented
-starting point, not a reason to add broad allows later.
+Check the `global-network-policy` entry in `sbx diagnose --format json`
+and report it by that ID. When it passes, tell the user the existing policy
+was left unchanged; when it is missing, describe `balanced` as the recommended
+starting point and run `sbx policy init balanced` (or the preset the user
+explicitly chooses). `balanced` allows common development services and blocks
+other destinations unless approved; it is not a reason to add broad allows.
 
 If policy is already initialized — including by an organization — leave it
 alone. Do not run `policy reset` to force a known state, and do not add
@@ -181,65 +188,98 @@ local-sandbox authentication path. Common cases:
 
 - Claude Code: `sbx secret set anthropic` for an API key, or launch without
   an API key and use `/login` inside the sandbox for a Claude subscription.
-- Codex: `sbx secret set openai --oauth` for browser OAuth, or
-  `sbx secret set openai` for an API key.
+- Codex: `sbx secret set openai --oauth` for browser OAuth (global-only;
+  do not combine it with `--sandbox`), or `sbx secret set openai` for an API
+  key (global by default, or add `--sandbox <name>` for this project only).
 - Shell: no model-provider login is needed unless the user installs one.
 - Other built-in agents: use their agent page rather than guessing the
   service name. For GitHub access, the docs commonly use
   `sbx secret set github --command 'gh auth token'`; the user runs it, and
   the command resolves on the host.
 
-Have the user run the secret command interactively in their own terminal so
-the value never enters this conversation. Verify with `sbx secret ls --json`
-that the expected service exists without printing its value. In the final
-user-facing summary, say explicitly: "Storing a credential does not grant
-network access; egress is still governed by `sbx policy`." This sentence is
-required even when you only gave the auth command to the user. If the
-credential is still missing, stop and report the exact command the user must run; do
-not start a browser flow yourself or create an "authenticated" sandbox on
-their behalf.
+For a credential the sandbox needs before it can run, explain the scope
+before asking the user to run the command:
+
+- `sbx secret set SERVICE` is **global by default**, so every sandbox can
+  use it. Offer `sbx secret set SERVICE --sandbox SANDBOX_NAME` for an API
+  key when only this project's sandbox should receive it. Use the sandbox
+  name you will create in step 7; if it does not exist yet, give the user
+  the exact scoped command to run after creation, or ask them to confirm
+  they want global scope.
+- **OAuth credentials are global-only.** `sbx secret set openai --oauth`
+  stores a global OAuth credential; do not suggest `--sandbox` with
+  `--oauth`. If the user needs a project-scoped OpenAI credential, offer
+  an API key with `--sandbox` instead.
+- `sbx secret ls --json` shows whether a credential is configured, not
+  whether it is valid or usable by the agent. Report "credential configured"
+  rather than "authentication verified" unless a real auth check (such as
+  the agent's auth status or a successful model call) succeeds. Never print
+  the secret value.
+
+For Claude subscription `/login`, do **not** require an `anthropic` secret.
+Create the sandbox first, then tell the user to attach with
+`sbx run --name <sandbox>` and run `/login` inside Claude Code. That browser
+step happens after sandbox creation and is the user's action. The same
+create-then-login pattern applies to any agent whose docs explicitly put
+OAuth inside the sandbox.
+
+For Codex OAuth, the user runs `sbx secret set openai --oauth` on the host
+before creation. Do not open the browser or wait on the callback yourself.
+
+If a required pre-creation credential is still missing, stop before creating
+the target sandbox and report the exact command. A disposable `shell`
+smoke test may verify the host while the target agent's auth step remains
+with the user.
 
 ### 6. Choose the project and workspace mode
 
 Resolve the project directory before creating anything. For a Git project,
-offer the workspace choice explicitly:
+offer the workspace choice explicitly. This step is mandatory even when a
+KVM, login, or credential blocker stops creation later; skipping the
+comparison because setup cannot finish is a failure.
 
 - **Bind mount (default):** the agent edits the working tree directly; the
   user reviews a normal Git diff. Best when the user wants hands-on review.
 - **Clone mode (`--clone`):** the agent gets a private in-container clone;
   the host tree stays read-only and commits come back through
-  `git fetch sandbox-<name>`. Use it for isolated or parallel work. In the
-  user-facing summary, always state that the host working tree is read-only
-  to the agent in clone mode. Before creating it, state this checklist to
-  the user:
+  `git fetch sandbox-<name>`. Use it for isolated or parallel work. Before
+  creating it, state this checklist to the user:
   1. an explicit workspace path is required;
   2. that path must be inside a real Git repository;
   3. it must not be a linked worktree; and
   4. `.git` must be a real directory, not a file/submodule pointer.
 
   Also state the removal warning before creation: removing a clone-mode
-  sandbox discards every commit not fetched or pushed first. A clone-mode
-  setup is incomplete if the final response only shows the fetch command
-  without this warning. Put all four preconditions and the removal warning
-  in the final user-facing summary, not only in your private reasoning or
-  tool output; the user must see them before using the sandbox.
+  sandbox discards every commit not fetched or pushed first.
 
-For a non-Git project, use a bind mount. **State the trade-off and get the
-user's choice before creating the sandbox** — do not silently pick bind mount
-because it is the default. Say explicitly that bind mount writes to the host
-tree, while clone mode keeps a private in-container clone whose commits must
-be fetched with `git fetch sandbox-<name>` before removal. In an
-automated/no-question run, use the mode the user requested; if they did not
-specify one, state this same comparison, choose bind mount, and record that
-choice in the final summary. A bare "I'll use a bind mount" without the
-comparison is not a completed workspace-choice step.
+The final answer must contain a short **Workspace mode** section that:
+
+1. contrasts bind mount (direct read/write) with clone mode (private
+   in-container clone, host tree read-only to the agent);
+2. states the selected mode (or asks the user to choose);
+3. lists the four clone preconditions above; and
+4. shows `git fetch sandbox-<name>` and warns that removing the clone-mode
+   sandbox discards unfetched commits.
+
+Do not rely on tool output for this section, and do not omit it because a
+blocker stopped creation. A bare "I'll use a bind mount" is not enough.
+
+For a non-Git project, use a bind mount. In an automated/no-question run,
+use the mode the user requested; if they did not specify one, state the same
+comparison and record the bind-mount default in the final summary.
 
 Mention extra read-only reference workspaces only if useful, and never mount a
 credentials file as a way to "hide" it — read-only blocks writes, not reads.
 
-Use a descriptive sandbox name such as `<project>-<agent>`. Do not use
-`default`, and do not silently reuse an existing sandbox that belongs to
-another task; inspect with `sbx ls --json` first.
+Use a descriptive, collision-resistant sandbox name. Include a per-run
+component derived from the workspace path or a random suffix; never use a
+fixed name such as `acme-api-claude-smoke-YYYYMMDD` that another concurrent
+run could reuse. Do not use `default`, and do not silently reuse an existing
+sandbox that belongs to another task; inspect with `sbx ls --json` first.
+Before removing a sandbox, confirm its name and workspace path match what you
+created. If a create returns 409, inspect `sbx ls --json` and verify the
+workspace before reusing or removing anything; never remove a sandbox you
+cannot positively identify as yours.
 
 ### 7. Create and verify the real project sandbox
 
@@ -271,8 +311,34 @@ Verify all of the following before declaring success:
   workspace.
 - `sbx exec <name> ...` runs in the project directory and can see the
   project's files.
-- The agent auth service exists (or the user intentionally chose an
-  in-sandbox OAuth flow such as Claude Code `/login`).
+- For a pre-creation credential, `sbx secret ls --json` shows the expected
+  service as configured at the intended scope. This proves configuration,
+  not a successful model request. For an in-sandbox OAuth flow such as
+  Claude Code `/login`, the sandbox exists and the user has been told to
+  complete login; do not claim the agent is authenticated until they have.
+- Do not report setup as fully authenticated when the credential is only
+  configured, the user has not completed a required login, or a live auth
+  check has not run. Say exactly what remains for the user.
+
+### Before ending: required final-answer checklist
+
+Even when a blocker stops setup, the final answer must include:
+
+- the first-time onboarding/repair label from step 1;
+- the `authentication` and `global-network-policy` diagnostic IDs and their
+  observed status, plus the sentence "`balanced` is the recommended starting
+  point when the policy is uninitialized" (when `diagnose` was run);
+- an explicit sentence that Docker sign-in and agent model-provider
+  authentication are separate checks, with the state of each (for example,
+  "Docker sign-in passes, but Claude Code still needs `/login`");
+- the agent-specific auth command, its scope (global vs sandbox), and whether
+  a required login is still outstanding;
+- a unique sandbox name, the explicit project path, and the exact
+  create/verify/remove commands for after the blocker is fixed, when
+  creation could not happen;
+- the **Workspace mode** section above; and
+- the statement: "Storing a credential does not grant network access;
+  egress is still governed by `sbx policy`."
 
 ### Troubleshooting by symptom
 

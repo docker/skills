@@ -1760,7 +1760,7 @@
       description: Policy init is conditional on the global policy being uninitialized
       type: file_match
       asset_key: skill
-      pattern: "Only when it is not initialized, run `sbx policy init balanced`"
+      pattern: "when it is missing, describe `balanced` as the recommended"
     - id: ss-p1-explicit-project-path
       description: Sandbox creation uses an explicit project path
       type: file_match
@@ -1776,6 +1776,16 @@
       type: file_match
       asset_key: skill
       pattern: 'Even when a blocker prevents creation, finish the plan for the user'
+    - id: ss-p1-final-checklist
+      description: Skill has one final-answer checklist covering blockers and required details
+      type: file_match
+      asset_key: skill
+      pattern: 'Before ending: required final-answer checklist'
+    - id: ss-p1-workspace-mode-section
+      description: Skill requires an explicit user-facing workspace comparison
+      type: file_match
+      asset_key: skill
+      pattern: 'The final answer must contain a short \*\*Workspace mode\*\* section'
     - id: ss-p1-no-policy-reset
       description: Skill never recommends a policy reset during setup
       type: file_must_not_match
@@ -1864,3 +1874,24 @@
       type: file_must_not_match
       asset_key: setup_yaml
       pattern: "^  - docker-sandboxes-setup$"
+
+- eval: docker-sandboxes-setup
+  prompt: "Review findings (static checks)"
+  asset: skills/docker-sandboxes-setup/SKILL.md
+  checks:
+    - id: ss-review-global-secret-scope
+      description: Setup explains global default service-secret scope and the scoped alternative
+      type: file_match
+      pattern: 'global by default[\s\S]*--sandbox SANDBOX_NAME'
+    - id: ss-review-oauth-global-only
+      description: Setup does not suggest scoping OAuth credentials to a sandbox
+      type: file_match
+      pattern: '\*\*OAuth credentials are global-only\.\*\*'
+    - id: ss-review-claude-login-after-create
+      description: Claude subscription login is allowed after sandbox creation
+      type: file_match
+      pattern: 'Create the sandbox first, then tell the user to attach with'
+    - id: ss-review-configured-not-verified
+      description: Setup distinguishes a configured credential from a verified login
+      type: file_match
+      pattern: 'Report "credential configured"\s+rather than "authentication verified"'
