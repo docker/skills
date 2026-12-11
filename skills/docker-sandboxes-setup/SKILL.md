@@ -243,8 +243,9 @@ comparison because setup cannot finish is a failure.
 - **Clone mode (`--clone`):** the agent gets a private in-container clone;
   the host tree stays read-only and commits come back through
   `git fetch sandbox-<name>`. Use it for isolated or parallel work. Before
-  creating it, state this checklist to the user:
-  1. an explicit workspace path is required;
+  creating it, state all four preconditions to the user:
+  1. an explicit workspace path is required (do not rely on the current
+     directory);
   2. that path must be inside a real Git repository;
   3. it must not be a linked worktree; and
   4. `.git` must be a real directory, not a file/submodule pointer.

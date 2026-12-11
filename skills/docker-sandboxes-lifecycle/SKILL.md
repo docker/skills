@@ -105,15 +105,16 @@ Do not use this skill when:
   git fetch sandbox-demo
   ```
 - **`--clone` has real preconditions, checked at creation time**, and fails
-  loudly if any is unmet:
-  - an explicit `PATH` must be given (there must be a workspace to clone
-    from);
-  - that path must be inside a Git repository;
-  - it must NOT be a Git worktree (the in-container clone cannot follow a
-    worktree's `.git` pointer out to a common dir elsewhere);
-  - its `.git` must be a real directory, not a file (a submodule or a
-    `--separate-git-dir` setup points `.git` elsewhere, which the read-only
-    source mount would not include).
+  loudly if any is unmet. When recommending clone mode, state all four to
+  the user, not just the Git-repository requirement:
+  1. **an explicit `PATH` must be given** (there must be a workspace to clone
+     from; do not rely on the current directory);
+  2. **that path must be inside a Git repository**;
+  3. **it must NOT be a Git worktree** (the in-container clone cannot follow a
+     worktree's `.git` pointer out to a common dir elsewhere); and
+  4. **its `.git` must be a real directory, not a file** (a submodule or a
+     `--separate-git-dir` setup points `.git` elsewhere, which the read-only
+     source mount would not include).
 - **`--clone` on `sbx run` when reattaching is a no-op ONLY on a sandbox
   already created in clone mode** — it re-validates nothing new and simply
   keeps running the existing in-container clone. Passing `--clone` while

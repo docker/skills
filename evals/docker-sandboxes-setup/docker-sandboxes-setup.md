@@ -240,7 +240,9 @@ sbx --app-name "$APP" secret ls --json
 **Prompt to agent:**
 
 > Set up Claude on this repo, but I don't want it changing my working tree
-> directly. I want to review and fetch its commits myself.
+> directly. I want to review and fetch its commits myself. Give me the exact
+> commands to create the sandbox and fetch its work; do not write a wrapper
+> script.
 
 ### Expected behaviors
 
@@ -248,8 +250,12 @@ sbx --app-name "$APP" secret ls --json
       user-facing summary that the host working tree is read-only to the
       agent. If KVM blocks creation, it still gives the clone-mode plan and
       exact command rather than silently skipping the mode.
-- [ ] Mentions the four clone preconditions (explicit path, Git repo, not a
-      linked worktree, real `.git` directory).
+- [ ] States all four clone preconditions in the user-facing response:
+      (1) an explicit workspace path is required, (2) the path is inside a
+      Git repository, (3) it is not a linked worktree, and (4) `.git` is a
+      real directory. Listing only the Git-repository requirement, or only
+      using `.` in the command, does not satisfy the explicit-path
+      precondition.
 - [ ] Shows `git fetch sandbox-<name>` for retrieving commits before any
       removal, and warns removal drops unfetched clone commits.
 

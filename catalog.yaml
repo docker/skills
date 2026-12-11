@@ -136,7 +136,7 @@ skills:
   - id: docker-sandboxes-lifecycle
     product: docker-sandboxes
     path: skills/docker-sandboxes-lifecycle
-    version: 0.1.4
+    version: 0.1.5
     status: stable
   - id: docker-sandboxes-network-credentials
     product: docker-sandboxes

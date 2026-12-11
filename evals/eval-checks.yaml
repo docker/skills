@@ -1835,7 +1835,7 @@
     - id: ss-p5-clone-preconditions
       description: Clone setup names all four create-time preconditions
       type: file_match
-      pattern: 'an explicit workspace path is required;[\s\S]*inside a real Git repository;[\s\S]*not be a linked worktree;[\s\S]*`[.]git` must be a real directory'
+      pattern: 'an explicit workspace path is required \(do not rely on the current[\s\S]*inside a real Git repository;[\s\S]*not be a linked worktree;[\s\S]*`[.]git` must be a real directory'
     - id: ss-p5-fetch-before-removal
       description: Clone setup requires fetching commits before removal
       type: file_match
