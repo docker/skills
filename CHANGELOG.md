@@ -83,8 +83,8 @@ for distribution releases.
   correct the drift the repaired check found against sbx v0.56.0: `sbx rm`
   removes the Git remote it added, direct network connections also check CIDR
   rules for the resolved IP, `sbx policy reset` restarts the daemon
-  immediately while stopping running sandboxes, and `sbx kit push` remains a
-  v1/v2 path rather than a v3 publishing command.
+  immediately while stopping running sandboxes, and v3 kit publishing uses
+  Buildx rather than `sbx kit push`.
 - Live sandbox evals now share one explicit `sbx` baseline, currently
   v0.56.0, instead of the retired 0.50.1 pin in each agent job. The
   `docker-sandboxes-lifecycle` skill is aligned with that CLI: current

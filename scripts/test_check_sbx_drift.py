@@ -77,6 +77,7 @@ EOF
   "run --model=1 --help") printf 'Usage:\n  sbx run [flags] AGENT\n' ;;
   "run --"*"=1 --help") echo "Error: unknown flag: ${1%%=*}" >&2; exit 1 ;;
   "events --help") printf 'Usage:\n  sbx events [flags]\n' ;;
+  "kit push --help") printf 'Usage:\n  sbx kit push DIRECTORY REFERENCE\n' ;;
   "ports --help") printf 'Description:\n  Deprecated: use "sbx port ls".\n\nUsage:\n  sbx ports SANDBOX\n' ;;
   *) printf 'Usage:\n  sbx COMMAND\n' ;;
 esac
@@ -194,6 +195,18 @@ class FindingTests(unittest.TestCase):
                 "other", "sbx events", problem="The document says there is no events subcommand."))
             self.assertIsNone(reason(
                 "other", "sbx events", problem="The command exists but rejects v3 descriptors."))
+            self.assertIn("hidden command", reason(
+                "other", "sbx events", problem="There is no `sbx events` command."))
+            self.assertIn("hidden command", reason(
+                "other", "sbx kit push",
+                problem="The document says there is no `kit push` subcommand."))
+            # A flag/behavior finding must stay visible even when its command exists.
+            self.assertIsNone(reason(
+                "other", "sbx run",
+                problem="The document says there is no `--detach` flag on the `sbx run` command."))
+            self.assertIsNone(reason(
+                "other", "sbx run",
+                problem="The document says no credentials are needed for the sbx run command."))
             self.assertIsNone(reason("missing_command", "sbx start"))  # falls back to root help
             self.assertIsNone(reason("missing_command", "sbx ports"))  # deprecated
             self.assertIsNone(reason("missing_command", "sbx rm"))  # never probed
@@ -326,6 +339,21 @@ class ModelTests(unittest.TestCase):
         with mock.patch.object(drift, "call_model", return_value=[]):
             with self.assertRaisesRegex(drift.DriftError, "non-object"):
                 drift.probe_model(drift.DEFAULT_MODEL)
+
+    def test_probe_retries_transient_errors(self):
+        transient = drift.eval_judge.JudgeAPIError(429, "slow down")
+        with mock.patch.object(drift, "call_model",
+                               side_effect=[transient, {"findings": []}]) as call, \
+                mock.patch.object(drift.time, "sleep"):
+            drift.probe_model(drift.DEFAULT_MODEL)
+        self.assertEqual(call.call_count, 2)
+
+    def test_probe_does_not_retry_non_retryable_errors(self):
+        with mock.patch.object(drift, "call_model",
+                               side_effect=drift.eval_judge.JudgeAPIError(404, "retired")) as call:
+            with self.assertRaisesRegex(drift.DriftError, "claude-sonnet-5-5 is unavailable"):
+                drift.probe_model(drift.DEFAULT_MODEL)
+        self.assertEqual(call.call_count, 1)
 
 
 class WorkflowTests(unittest.TestCase):
