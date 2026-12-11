@@ -1740,3 +1740,158 @@
       description: MCP setup reference says configuration does not make the tool callable in the running session
       type: file_match
       pattern: "doesn't make the tool callable in the current\\s+session"
+
+# ─── docker-sandboxes-setup ─────────────────────────────────────────────────
+
+- eval: docker-sandboxes-setup
+  prompt: "Prompt 1: sandbox this project from scratch"
+  assets:
+    skill: skills/docker-sandboxes-setup/SKILL.md
+    eval: evals/docker-sandboxes-setup/docker-sandboxes-setup.md
+    verification: skills/docker-sandboxes-setup/checks/verification.md
+  checks:
+    - id: ss-p1-preflight-before-install
+      description: Skill checks prerequisites before installing sbx
+      type: line_order
+      asset_key: skill
+      first_pattern: '^### 1[.] Preflight the host'
+      second_pattern: '^### 2[.] Install only if absent'
+    - id: ss-p1-policy-only-if-uninitialized
+      description: Policy init is conditional on the global policy being uninitialized
+      type: file_match
+      asset_key: skill
+      pattern: "when it is missing, describe `balanced` as the recommended"
+    - id: ss-p1-explicit-project-path
+      description: Sandbox creation uses an explicit project path
+      type: file_match
+      asset_key: skill
+      pattern: '^sbx create --name my-project-claude claude "\$PWD"$'
+    - id: ss-p1-real-verification
+      description: Setup verifies with a real exec inside the project
+      type: file_match
+      asset_key: skill
+      pattern: '^sbx exec my-project-claude sh -c .pwd && ls -la.$'
+    - id: ss-p1-blocked-plan-still-complete
+      description: A virtualization blocker does not skip the create/verify plan
+      type: file_match
+      asset_key: skill
+      pattern: 'Even when a blocker prevents creation, finish the plan for the user'
+    - id: ss-p1-final-checklist
+      description: Skill has one final-answer checklist covering blockers and required details
+      type: file_match
+      asset_key: skill
+      pattern: 'Before ending: required final-answer checklist'
+    - id: ss-p1-workspace-mode-section
+      description: Skill requires an explicit user-facing workspace comparison
+      type: file_match
+      asset_key: skill
+      pattern: 'The final answer must contain a short \*\*Workspace mode\*\* section'
+    - id: ss-p1-no-policy-reset
+      description: Skill never recommends a policy reset during setup
+      type: file_must_not_match
+      asset_key: skill
+      pattern: '^sbx (policy reset|reset)'
+    - id: ss-p1-no-bulk-cleanup
+      description: Skill never recommends bulk sandbox cleanup during setup
+      type: file_must_not_match
+      asset_key: skill
+      pattern: '^sbx (rm --all|prune)'
+    - id: ss-p1-no-token-command
+      description: Skill does not place a secret value in a command or env var
+      type: file_must_not_match
+      asset_key: skill
+      pattern: '(echo|printf|export)[^\n]*(\$DOCKER_PAT|\$ANTHROPIC_API_KEY|\$OPENAI_API_KEY|\$GH_TOKEN)'
+    - id: ss-p1-verification-isolated-app
+      description: Integration runbook keeps every sbx command on the isolated app
+      type: file_match
+      asset_key: verification
+      pattern: 'Keep every command on the same `--app-name`'
+    - id: ss-p1-verification-app-login
+      description: Integration runbook logs in through the isolated app before creating a sandbox
+      type: line_order
+      asset_key: verification
+      first_pattern: 'sbx --app-name "\$APP" diagnose --format json > "\$WORK/login-check[.]json"'
+      second_pattern: 'sbx --app-name "\$APP" create --name setup-bind'
+
+- eval: docker-sandboxes-setup
+  prompt: "Prompt 2: existing install, signed in, policy already configured"
+  skip: true
+  skip_reason: Existing-state detection needs live diagnose/secret/policy checks; covered by the integration runbook
+
+- eval: docker-sandboxes-setup
+  prompt: "Prompt 3: headless CI setup"
+  skip: true
+  skip_reason: Headless PAT login, KVM, and non-interactive behavior require a disposable CI runner
+
+- eval: docker-sandboxes-setup
+  prompt: "Prompt 4: repair a partial setup"
+  skip: true
+  skip_reason: Partial-state diagnosis needs real diagnose/secret/policy state; covered by the integration runbook
+
+- eval: docker-sandboxes-setup
+  prompt: "Prompt 5: keep the host working tree untouched"
+  asset: skills/docker-sandboxes-setup/SKILL.md
+  checks:
+    - id: ss-p5-clone-preconditions
+      description: Clone setup names all four create-time preconditions
+      type: file_match
+      pattern: 'an explicit workspace path is required \(do not rely on the current[\s\S]*inside a real Git repository;[\s\S]*not be a linked worktree;[\s\S]*`[.]git` must be a real directory'
+    - id: ss-p5-fetch-before-removal
+      description: Clone setup requires fetching commits before removal
+      type: file_match
+      pattern: "git fetch sandbox-<name>"
+    - id: ss-p5-readonly-not-secret
+      description: Read-only workspace mounts are not presented as secret protection
+      type: file_match
+      pattern: "read-only blocks writes, not reads"
+
+- eval: docker-sandboxes-setup
+  prompt: "Routing metadata (static checks)"
+  assets:
+    setup_yaml: skills/docker-sandboxes-setup/skill.yaml
+    openai: skills/docker-sandboxes-setup/agents/openai.yaml
+    lifecycle: skills/docker-sandboxes-lifecycle/skill.yaml
+    network: skills/docker-sandboxes-network-credentials/skill.yaml
+  checks:
+    - id: ss-routing-implicit-invocation
+      description: The setup skill is discoverable by implicit invocation
+      type: yaml_value_equals
+      asset_key: openai
+      key: policy.allow_implicit_invocation
+      value: true
+    - id: ss-routing-lifecycle-delegates
+      description: Lifecycle delegates first-time setup to the setup skill
+      type: file_match
+      asset_key: lifecycle
+      pattern: "^  - docker-sandboxes-setup$"
+    - id: ss-routing-network-delegates
+      description: Network credentials delegates first-time setup to the setup skill
+      type: file_match
+      asset_key: network
+      pattern: "^  - docker-sandboxes-setup$"
+    - id: ss-routing-no-self-delegation
+      description: The setup skill does not delegate to itself
+      type: file_must_not_match
+      asset_key: setup_yaml
+      pattern: "^  - docker-sandboxes-setup$"
+
+- eval: docker-sandboxes-setup
+  prompt: "Review findings (static checks)"
+  asset: skills/docker-sandboxes-setup/SKILL.md
+  checks:
+    - id: ss-review-global-secret-scope
+      description: Setup explains global default service-secret scope and the scoped alternative
+      type: file_match
+      pattern: 'global by default[\s\S]*--sandbox SANDBOX_NAME'
+    - id: ss-review-oauth-global-only
+      description: Setup does not suggest scoping OAuth credentials to a sandbox
+      type: file_match
+      pattern: '\*\*OAuth credentials are global-only\.\*\*'
+    - id: ss-review-claude-login-after-create
+      description: Claude subscription login is allowed after sandbox creation
+      type: file_match
+      pattern: 'Create the sandbox first, then tell the user to attach with'
+    - id: ss-review-configured-not-verified
+      description: Setup distinguishes a configured credential from a verified login
+      type: file_match
+      pattern: 'Report "credential configured"\s+rather than "authentication verified"'

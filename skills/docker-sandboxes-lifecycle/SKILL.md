@@ -46,6 +46,12 @@ Do not use this skill when:
   — use `docker-sandboxes-kits`.
 - The task is about `sbx --cloud` (Docker Cloud Sandboxes) — out of scope for
   this skill set, which covers the local daemon only.
+- The task is first-time installation, sign-in, policy initialization, or
+  onboarding a project into its first sandbox — use
+  `docker-sandboxes-setup`. This skill takes over once setup is complete.
+  Adding a new agent whose provider credentials are not configured is also
+  setup: use `docker-sandboxes-setup` for authentication, then return here
+  for sandbox creation.
 
 ## Core guidance
 
@@ -60,9 +66,9 @@ Do not use this skill when:
   sbx create shell .             # create only, cwd mounted, do not attach
   sbx run --name my-sandbox       # reattach later
   ```
-- `AGENT` is a built-in name (`claude`, `codex`, `copilot`, `cursor`, `devin`,
-  `docker-agent`, `droid`, `kiro`, `opencode`, `shell`) or a sandbox kit
-  reference (local directory, ZIP, git, or OCI). A relative local kit reference MUST be
+- `AGENT` is a built-in name (`claude`, `claude-bedrock`, `codex`, `copilot`,
+  `cursor`, `devin`, `docker-agent`, `droid`, `kiro`, `opencode`, `shell`)
+  or a sandbox kit reference (local directory, ZIP, git, or OCI). A relative local kit reference MUST be
   an explicit path (`./my-kit`, a parent-relative `.zip` path) — a bare `my-kit` is read as
   an agent/sandbox name, never a directory beside the cwd.
 - **Omitting the path is not the same for every subcommand.** `sbx run claude`
@@ -99,15 +105,16 @@ Do not use this skill when:
   git fetch sandbox-demo
   ```
 - **`--clone` has real preconditions, checked at creation time**, and fails
-  loudly if any is unmet:
-  - an explicit `PATH` must be given (there must be a workspace to clone
-    from);
-  - that path must be inside a Git repository;
-  - it must NOT be a Git worktree (the in-container clone cannot follow a
-    worktree's `.git` pointer out to a common dir elsewhere);
-  - its `.git` must be a real directory, not a file (a submodule or a
-    `--separate-git-dir` setup points `.git` elsewhere, which the read-only
-    source mount would not include).
+  loudly if any is unmet. When recommending clone mode, state all four to
+  the user, not just the Git-repository requirement:
+  1. **an explicit `PATH` must be given** (there must be a workspace to clone
+     from; do not rely on the current directory);
+  2. **that path must be inside a Git repository**;
+  3. **it must NOT be a Git worktree** (the in-container clone cannot follow a
+     worktree's `.git` pointer out to a common dir elsewhere); and
+  4. **its `.git` must be a real directory, not a file** (a submodule or a
+     `--separate-git-dir` setup points `.git` elsewhere, which the read-only
+     source mount would not include).
 - **`--clone` on `sbx run` when reattaching is a no-op ONLY on a sandbox
   already created in clone mode** — it re-validates nothing new and simply
   keeps running the existing in-container clone. Passing `--clone` while
@@ -217,6 +224,9 @@ Do not use this skill when:
 
 ## Related skills
 
+- For first-time `sbx` installation, sign-in, policy initialization, agent
+  authentication, or onboarding a project into its first sandbox, use
+  `docker-sandboxes-setup`.
 - For `docker agent run --sandbox` and `docker agent sandbox` commands,
   use `docker-agent-run`.
 

@@ -75,6 +75,21 @@
       "description_sha256": "d5bced978e5c41902ef844d663d2a71e274c619b0dc611e1a651cf90f719543e",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-011-lifecycle-first-time-setup",
+      "target_skill_id": "docker-sandboxes-lifecycle",
+      "prompt": "I have never used sbx. Install it, sign me in, initialize whatever policy is needed, and get Claude working on this repo in a sandbox.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-sandboxes-setup",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "This is first-time installation and onboarding, not ordinary sandbox lifecycle.",
+      "source_file": "skills/docker-sandboxes-lifecycle/SKILL.md",
+      "exclusion_text": "The task is first-time installation, sign-in, policy initialization, or\n  onboarding a project into its first sandbox — use\n  `docker-sandboxes-setup`",
+      "review_status": "reviewed",
+      "ambiguity": "none",
+      "description_sha256": "d5bced978e5c41902ef844d663d2a71e274c619b0dc611e1a651cf90f719543e"
     }
   ]
 }

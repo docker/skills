@@ -46,7 +46,8 @@ Do not use this skill when:
   `docker-sandboxes-kits`, `docker-agent-config`,
   `docker-agent-run`, `docker-agent-deploy`, or
   `docker-destructive-guardrails`. Use that skill for the procedure, and use
-  this one only to check a detail against current docs.
+  this one only to check a detail against current docs. First-time `sbx`
+  installation and project onboarding belong to `docker-sandboxes-setup`.
 - The question is about third-party software that runs in containers, such as
   PostgreSQL configuration or Kubernetes manifests. Use that project's own
   documentation.
@@ -159,10 +160,12 @@ user's wording might match more than one product.
 - `docker-project-foundations`, `docker-build-strategies`, and
   `docker-compose-patterns` own containerizing projects, Dockerfiles, and
   Compose files.
-- `docker-sandboxes-lifecycle`, `docker-sandboxes-network-credentials`, and
-  `docker-sandboxes-kits` own `sbx` workflows. No skill in this catalog owns
-  `sbxenv.yaml` environment files beyond their kit references; answer those
-  from the Docker Docs environment files page.
+- `docker-sandboxes-setup` owns first-time installation and project
+  onboarding; `docker-sandboxes-lifecycle`,
+  `docker-sandboxes-network-credentials`, and `docker-sandboxes-kits` own the
+  ongoing `sbx` workflows. No skill in this catalog owns `sbxenv.yaml`
+  environment files beyond their kit references; answer those from the Docker
+  Docs environment files page.
 - `docker-agent-config`, `docker-agent-run`, and `docker-agent-deploy` own
   Docker Agent workflows.
 - `docker-destructive-guardrails` owns confirmation before destructive Docker

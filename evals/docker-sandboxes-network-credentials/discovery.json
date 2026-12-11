@@ -75,6 +75,21 @@
       "description_sha256": "9e2599e31575fa369510000276129627e649b152de8968e3892841e6ca5452a3",
       "review_status": "reviewed",
       "ambiguity": "none"
+    },
+    {
+      "case_id": "nc-012-network-first-time-setup",
+      "target_skill_id": "docker-sandboxes-network-credentials",
+      "prompt": "I just installed sbx and it has no network policy yet. Walk me through sign-in, policy setup, and launching my first project sandbox.",
+      "expected_target_activation": false,
+      "expected_owning_skill": "docker-sandboxes-setup",
+      "evaluation_scope": "task-level",
+      "category": "boundary-negative",
+      "reason": "Initial policy setup as part of onboarding is owned by the setup skill; this skill owns later policy changes.",
+      "source_file": "skills/docker-sandboxes-network-credentials/SKILL.md",
+      "exclusion_text": "The task is first-time installation, Docker sign-in, global policy\n  initialization, or getting a project into its first sandbox — use\n  `docker-sandboxes-setup`",
+      "review_status": "reviewed",
+      "ambiguity": "none",
+      "description_sha256": "9e2599e31575fa369510000276129627e649b152de8968e3892841e6ca5452a3"
     }
   ]
 }

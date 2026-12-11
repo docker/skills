@@ -1,0 +1,30 @@
+schema: v1
+id: docker-sandboxes-setup
+version: 0.1.0
+title: 'Docker Sandboxes: Set Up a Project Sandbox'
+description: Install or repair `sbx` and onboard a real project into a local sandbox; prerequisite checks, sign-in, policy init, agent auth, workspace choice, and end-to-end verification.
+owns:
+  - sbx-setup
+  - sbx-install-onboarding
+  - sbx-first-project-sandbox
+  - sbx-diagnose
+  - sbx-login
+  - sbx-policy-init
+  - sandbox-project-onboarding
+use_when:
+  - The user wants to install or set up sbx and get a project running in a local sandbox.
+  - The user asks to "sandbox this project" or run an agent on a repository, including adding a new agent to an existing sbx install.
+  - sbx is missing, not signed in, missing its global network policy, or the selected agent is not authenticated.
+  - The user wants an idempotent first-run check that diagnoses and verifies each setup step.
+do_not_use_when:
+  - sbx and the chosen agent are already configured and the task is only to create, reattach to, stop, or remove a sandbox.
+  - The task is only network policy rules, service secrets, or registry credentials after setup.
+  - The task is authoring or composing a sandbox kit.
+  - The task is docker agent run --sandbox or cloud sandboxes.
+delegates_to:
+  - docker-sandboxes-lifecycle
+  - docker-sandboxes-network-credentials
+  - docker-sandboxes-kits
+  - docker-agent-run
+  - docker-docs
+  - docker-destructive-guardrails
