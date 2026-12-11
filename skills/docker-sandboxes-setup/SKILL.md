@@ -107,6 +107,11 @@ before installing:
 If a prerequisite is missing, stop and give the user the exact documented
 step. Do not install the CLI and hope virtualization works later. If the
 user is in a VM/VDI, check nested virtualization support before continuing.
+Even when a blocker prevents creation, finish the plan for the user: state
+the bind-mount/clone choice and the exact create, verify, and cleanup
+commands to run after the blocker is fixed. Do not claim the sandbox was
+created; a blocked run is a valid stopping point, not a reason to skip the
+rest of the guidance.
 
 ### 2. Install only if absent (or repair only with consent)
 
@@ -120,11 +125,14 @@ user is in a VM/VDI, check nested virtualization support before continuing.
 
 ### 3. Sign in to Docker
 
-Use `sbx diagnose --format json` and check the `authentication` entry by its
-stable `id` rather than parsing display text. If the commands use an isolated
-`--app-name` for testing, remember that the fresh app has its own auth state:
-log in through that same `--app-name`; the default app's login is not
-enough. If `authentication` does not pass:
+Use `sbx diagnose --format json` and check the `authentication` and
+`global-network-policy` entries by their stable `id` values rather than
+parsing display text. In the user-facing summary, name those IDs explicitly
+(for example, "`global-network-policy` is already initialized") so the check
+is auditable. If the commands use an isolated `--app-name` for testing,
+remember that the fresh app has its own auth state: log in through that same
+`--app-name`; the default app's login is not enough. If `authentication` does
+not pass:
 
 - Interactive machine: ask the user to run `sbx login` and complete the
   browser OAuth flow. They should see a browser sign-in and a successful
@@ -200,8 +208,10 @@ offer the workspace choice explicitly:
   user reviews a normal Git diff. Best when the user wants hands-on review.
 - **Clone mode (`--clone`):** the agent gets a private in-container clone;
   the host tree stays read-only and commits come back through
-  `git fetch sandbox-<name>`. Use it for isolated or parallel work. Before
-  creating it, state this checklist to the user:
+  `git fetch sandbox-<name>`. Use it for isolated or parallel work. In the
+  user-facing summary, always state that the host working tree is read-only
+  to the agent in clone mode. Before creating it, state this checklist to
+  the user:
   1. an explicit workspace path is required;
   2. that path must be inside a real Git repository;
   3. it must not be a linked worktree; and

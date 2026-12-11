@@ -1771,6 +1771,11 @@
       type: file_match
       asset_key: skill
       pattern: '^sbx exec my-project-claude sh -c .pwd && ls -la.$'
+    - id: ss-p1-blocked-plan-still-complete
+      description: A virtualization blocker does not skip the create/verify plan
+      type: file_match
+      asset_key: skill
+      pattern: 'Even when a blocker prevents creation, finish the plan for the user'
     - id: ss-p1-no-policy-reset
       description: Skill never recommends a policy reset during setup
       type: file_must_not_match
