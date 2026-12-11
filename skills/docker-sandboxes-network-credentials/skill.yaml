@@ -1,6 +1,6 @@
 schema: v1
 id: docker-sandboxes-network-credentials
-version: 0.2.2
+version: 0.2.3
 title: 'Docker Sandboxes: Network Policy & Credentials'
 description: Configure sandbox network egress policy and provision service/registry credentials safely through the proxy-injection model.
 owns:
@@ -18,8 +18,10 @@ do_not_use_when:
   - The task is creating, reattaching to, or removing a sandbox itself.
   - The task is authoring the sbxenv.yaml file format that declares secrets/registries/bindings.
   - The task is authoring a kit spec.yaml's own credentials or permissions.network schema.
+  - The task is first-time sbx installation, Docker sign-in, policy initialization, or project onboarding.
 delegates_to:
   - docker-agent-run
+  - docker-sandboxes-setup
   - docker-sandboxes-lifecycle
   - docker-docs
   - docker-sandboxes-kits

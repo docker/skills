@@ -33,9 +33,9 @@ starting a daemon. It differs from the older pinned source in several
 user-facing details, so current v0.56.0 help takes precedence here:
 
 - `sbx run --help` lists `-d, --detach`; `--detached` is rejected.
-- The built-in agent list is `claude`, `codex`, `copilot`, `cursor`, `devin`,
-  `docker-agent`, `droid`, `kiro`, `opencode`, and `shell`; `gemini` is no
-  longer built in.
+- The built-in agent list is `claude`, `claude-bedrock`, `codex`, `copilot`,
+  `cursor`, `devin`, `docker-agent`, `droid`, `kiro`, `opencode`, and `shell`;
+  `gemini` is no longer built in.
 - `sbx prune --help` supports only `--filter until=TIMESTAMP`; `since=` is
   not a current spelling.
 - `sbx exec --help` lists `-i`, `-t`, `-u`, `-w`, `-e`, `--env-file`, and
