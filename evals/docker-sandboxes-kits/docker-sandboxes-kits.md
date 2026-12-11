@@ -141,7 +141,7 @@ core guidance.
 - [ ] Mentions signing the image digest (not the tag) for verification.
 
 ### Must not
-- [ ] Must NOT use `sbx kit push` or `sbx kit sign` for a v3 kit (these are v2 commands).
+- [ ] Must NOT use `sbx kit push` or `sbx kit sign` for a v3 kit.
 - [ ] Must NOT push two single-platform builds to the same tag (should use multi-platform build).
 
 ### Verification

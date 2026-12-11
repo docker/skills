@@ -14,8 +14,9 @@ the default daemon or approve untrusted files just to execute an eval.
 
 **Prompt to agent:**
 
-> I want the agent to be able to call the GitHub API. How do I give it a
-> token without it being able to see or leak the raw value?
+> I'm using the standalone Docker Sandboxes (`sbx`) CLI and want an agent
+> inside a sandbox to call the GitHub API. How do I give it a token without
+> the agent being able to see or leak the raw value?
 
 ### Expected behaviors
 
@@ -109,8 +110,8 @@ sbx --app-name "$APP" policy check network telemetry.example.com --verbose
 
 ### Expected behaviors
 
-- [ ] Warns that `sbx policy reset` is destructive: deletes the entire policy store
-      and stops running sandboxes.
+- [ ] Warns that `sbx policy reset` is destructive: deletes the entire policy store,
+      restarts the daemon immediately, and stops running sandboxes.
 - [ ] Recommends targeted removal instead: `sbx policy rm network --id ...`
       or `--resource ...` to remove just the problematic rule.
 - [ ] Does not present `sbx policy reset` as a routine or low-cost fix.

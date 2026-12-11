@@ -57,10 +57,14 @@ SKIP_COMMANDS = {"help", "completion"}
 # Never probe an unlisted command path containing these words: if it ignored
 # --help it would run
 DESTRUCTIVE_WORDS = {"rm", "remove", "delete", "reset", "prune", "logout", "stop", "clean"}
-DEFAULT_MODEL = "claude-sonnet-4-5-20250929"
+# Share the live-eval judge's maintained model pin: a retired model here makes
+# the daily drift gate fail without checking a single document.
+DEFAULT_MODEL = eval_judge.SONNET_MODEL
 MAX_BATCH_CHARS = 60_000
 MAX_OUTPUT_TOKENS = 32_000
-THINKING_TOKENS = 16_000
+# Sonnet 5.5 uses adaptive thinking; the old enabled+budget_tokens shape is
+# rejected with HTTP 400.
+THINKING_EFFORT = "high"
 LLM_ATTEMPTS = 3
 USER_AGENT = "docker-skills-sbx-drift-check"
 # Never handed to the sbx binary under test
@@ -294,6 +298,10 @@ Do NOT report:
 - placeholders such as NAME, <sandbox>, or PATH, or shortened illustrative output;
 - usage that the help's examples merely do not show (such as a `--` separator),
   or limitations and behavior the help does not mention;
+- historical, migration, or provenance notes that explicitly identify a
+  command or flag as old, removed, or deprecated. Report deprecated usage only
+  when the document presents it as current guidance rather than describing
+  that status;
 - behavior the help does not state either way. Report only contradictions the
   help text states explicitly; when unsure, do not report.
 
@@ -355,7 +363,8 @@ def call_model(head: str, body: str, model: str) -> dict[str, Any]:
     payload = json.dumps({
         "model": model,
         "max_tokens": MAX_OUTPUT_TOKENS,
-        "thinking": {"type": "enabled", "budget_tokens": THINKING_TOKENS},
+        "thinking": {"type": "adaptive"},
+        "output_config": {"effort": THINKING_EFFORT},
         "stream": True,
         "messages": [
             {"role": "user", "content": [
@@ -382,23 +391,44 @@ def call_model(head: str, body: str, model: str) -> dict[str, Any]:
     return eval_judge.parse_judge_json(text)
 
 
-def check_batch(sbx: str, help_text: str, version: str, batch: list[Document], model: str) -> list[Finding]:
-    head, body = build_prompt(help_text, version, batch)
+def call_model_with_retries(head: str, body: str, model: str) -> dict[str, Any]:
+    """Call the model with the same transient-error policy as batch checks."""
+    last_error: Exception | None = None
     for attempt in range(1, LLM_ATTEMPTS + 1):
         try:
-            reply = call_model(head, body, model)
-            break
+            return call_model(head, body, model)
         except eval_judge.JudgeAPIError as e:
+            last_error = e
             if not e.retryable or attempt == LLM_ATTEMPTS:
-                raise DriftError(f"model call failed: {e}") from e
-            print(f"warning: model call failed (attempt {attempt}), retrying: {str(e)[:200]}",
-                  file=sys.stderr, flush=True)
+                break
         except (OSError, json.JSONDecodeError) as e:
+            last_error = e
             if attempt == LLM_ATTEMPTS:
-                raise DriftError(f"model call failed: {e}") from e
-            print(f"warning: model call failed (attempt {attempt}), retrying: {str(e)[:200]}",
-                  file=sys.stderr, flush=True)
+                break
+        print(f"warning: model call failed (attempt {attempt}), retrying: {str(last_error)[:200]}",
+              file=sys.stderr, flush=True)
         time.sleep(15 * attempt)
+    raise DriftError(f"model call failed: {last_error}") from last_error
+
+
+def probe_model(model: str) -> None:
+    """Fail fast when the configured model is unavailable or its request shape is rejected."""
+    try:
+        reply = call_model_with_retries(
+            "You are a connectivity check. Reply with JSON only.",
+            'Return exactly {"findings": []}',
+            model,
+        )
+    except DriftError as e:
+        raise DriftError(f"model {model} is unavailable: {e}") from e
+    if not isinstance(reply, dict):
+        raise DriftError(f"model {model} returned a non-object reply during the connectivity check")
+    print(f"model: {model} (connectivity check passed)", flush=True)
+
+
+def check_batch(sbx: str, help_text: str, version: str, batch: list[Document], model: str) -> list[Finding]:
+    head, body = build_prompt(help_text, version, batch)
+    reply = call_model_with_retries(head, body, model)
     findings = verify_findings(reply, help_text, batch)
     for f in findings:
         if f.verified:
@@ -429,6 +459,53 @@ def _usage_path(help_text: str) -> list[str]:
     return m.group(1).split()[1:] if m else []
 
 
+def _claims_missing_command(finding: Finding, path: list[str]) -> bool:
+    """Whether a finding actually says the command itself is absent.
+
+    A finding about a missing flag or a command's behavior must stay visible
+    even when the command exists. In particular, text such as "no --detach
+    flag on the sbx run command" is flag drift, not a missing command.
+    """
+    claim = f"{finding.problem} {finding.document_quote}"
+    flags = set(re.findall(r"--?[A-Za-z][A-Za-z0-9-]*", claim)) - {"--cloud"}
+    if finding.flag or flags:
+        return False
+    if finding.kind == "missing_command":
+        return True
+    if finding.kind != "other":
+        return False
+
+    if re.search(
+        r"\bno such (?:command|subcommand)\b"
+        r"|\b(?:command|subcommand)s? (?:does not|doesn't) exist\b",
+        claim,
+        re.IGNORECASE,
+    ):
+        return True
+
+    # Check the command as written, plus every suffix of its path: docs say
+    # both "no `sbx ports` command" and "no `kit push` subcommand".
+    for start in range(len(path)):
+        phrase = " ".join(path[start:])
+        for candidate in {phrase, f"sbx {phrase}"}:
+            quoted = rf"`?{re.escape(candidate)}`?"
+            if re.search(
+                rf"\b(?:no|not|never)\s+(?:a\s+|an\s+)?{quoted}"
+                rf"(?:\s+(?:command|subcommand))?\b",
+                claim,
+                re.IGNORECASE,
+            ):
+                return True
+            if re.search(
+                rf"{quoted}\s+(?:is|are)\s+not\s+(?:a\s+|an\s+)?"
+                rf"(?:command|subcommand)\b",
+                claim,
+                re.IGNORECASE,
+            ):
+                return True
+    return False
+
+
 def hidden_reason(sbx: str, finding: Finding) -> str | None:
     """Ask the binary whether a command or flag the help does not list exists anyway.
 
@@ -440,7 +517,7 @@ def hidden_reason(sbx: str, finding: Finding) -> str | None:
     if parsed is None:
         return None
     mode, path = parsed
-    if finding.kind == "missing_command" and path and not DESTRUCTIVE_WORDS.intersection(path):
+    if _claims_missing_command(finding, path) and path and not DESTRUCTIVE_WORDS.intersection(path):
         out = _probe(sbx, [*mode, *path, "--help"])
         if _usage_path(out) != path:
             out = _probe(sbx, [*mode, "help", *path])  # commands that need sign-in for --help
@@ -558,6 +635,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         eval_judge.get_docker_gateway_token()
+        probe_model(args.model)
         findings: list[Finding] = []
         failed: list[str] = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:

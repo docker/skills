@@ -970,11 +970,6 @@
       type: file_match
       asset_key: publish
       pattern: 'use\s+a\s+scratch\s+namespace'
-    - id: sk3-p5-no-push-subcommand
-      description: Publish reference says publishing is the build with no kit push subcommand
-      type: file_match
-      asset_key: publish
-      pattern: 'no `kit push`\s+subcommand'
     - id: sk3-p5-both-platforms
       description: Publish reference pushes both platforms with minimal provenance in one build
       type: file_match
@@ -1011,10 +1006,10 @@
       asset_key: publish
       pattern: 'install a pinned release tag or commit instead'
     - id: sk3-p5-no-sbx-kit-push
-      description: Publish reference says not to use sbx kit push or sign for a v3 kit
+      description: Publish reference says not to use sbx kit push for a v3 kit
       type: file_match
       asset_key: publish
-      pattern: 'Do not\s+use `sbx kit push` or `sbx kit sign` for a v3 kit'
+      pattern: 'Do not use `sbx kit push` or `sbx kit sign` for\s+a v3 kit'
     - id: sk3-p5-skill-one-invocation
       description: SKILL.md says to push both platforms in one invocation
       type: file_match
@@ -1365,6 +1360,7 @@
   assets:
     eval: evals/docker-sandboxes-network-credentials/docker-sandboxes-network-credentials.md
     integration: skills/docker-sandboxes-network-credentials/checks/verification.md
+    skill: skills/docker-sandboxes-network-credentials/SKILL.md
   checks:
     - id: sn-dummy-service-token
       description: Service credential verification uses a throwaway token
@@ -1391,6 +1387,31 @@
       type: file_match
       asset_key: integration
       pattern: 'exec policy-check sh -c .test "\$\(printenv ANTHROPIC_API_KEY; echo x\)" = "\$\(printf "proxy-managed\\nx"\)".'
+    - id: sn-deny-is-sandbox-scoped
+      description: Runbook puts the precedence deny in the sandbox scope, not the global allow's scope
+      type: file_match
+      asset_key: integration
+      pattern: 'policy deny network --sandbox policy-check example\.com'
+    - id: sn-no-same-scope-deny
+      description: Runbook never adds a global deny that conflicts with the global allow in the same scope
+      type: file_must_not_match
+      asset_key: integration
+      pattern: '^sbx .* policy deny network example\.com$'
+    - id: sn-same-scope-conflict-documented
+      description: Runbook explains that opposite rules in one scope are refused
+      type: file_match
+      asset_key: integration
+      pattern: 'same\s+scope would be refused'
+    - id: sn-cidr-direct-vs-proxy
+      description: Skill distinguishes direct-connection CIDR checks from hostname-only checks through an upstream proxy
+      type: file_match
+      asset_key: skill
+      pattern: 'direct connection[\s\S]*CIDR rules[\s\S]*upstream\s+proxy[\s\S]*hostname only'
+    - id: sn-sandbox-prompt-context
+      description: Credential prompt names standalone sbx and a sandbox agent, not Docker Agent config
+      type: file_match
+      asset_key: eval
+      pattern: 'standalone Docker Sandboxes \(`sbx`\) CLI[\s\S]*inside a sandbox'
 
 # ─── docker-destructive-guardrails ───────────────────────────────────────────
 
