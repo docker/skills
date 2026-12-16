@@ -1775,7 +1775,12 @@
       description: Blocked smoke tests still provide a create, verify and cleanup plan
       type: file_match
       asset_key: skill
-      pattern: 'create, verify and cleanup\s+commands if blocked'
+      pattern: 'smoke test, provide exact `sbx create`, `sbx ls --json`,\s+`sbx exec` and `sbx rm` commands if blocked'
+    - id: ss-p1-handoff-auth
+      description: Handoff separates Docker sign-in, agent authentication and network policy
+      type: file_match
+      asset_key: skill
+      pattern: '### Handoff[\s\S]*`authentication`[\s\S]*`global-network-policy`[\s\S]*Docker sign-in and agent authentication are separate[\s\S]*does not grant network access'
     - id: ss-p1-project-fit
       description: Identify project requirements early and verify tooling inside the sandbox
       type: line_order

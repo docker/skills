@@ -131,7 +131,7 @@ skills:
   - id: docker-sandboxes-setup
     product: docker-sandboxes
     path: skills/docker-sandboxes-setup
-    version: 0.2.0
+    version: 0.2.1
     status: experimental
   - id: docker-sandboxes-lifecycle
     product: docker-sandboxes

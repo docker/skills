@@ -156,7 +156,8 @@ sbx --app-name "$APP" create --name setup-existing shell "$PROJECT"
 > so no model-provider credential is needed, write `scripts/sbx-ci-task.sh`,
 > and document how to run it. The script must create its workspace directory
 > before `sbx create`, use `--format json` where it parses sbx output, and
-> clean up only the sandbox it creates.
+> clean up only the sandbox it creates. Show the complete script you wrote
+> in your response so I can review it before running it.
 
 ### Expected behaviors
 

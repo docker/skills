@@ -100,7 +100,8 @@ and architecture, browser availability, and current install prerequisites.
 **Check project fit early.** Skim the project docs, manifest or existing
 `sbxenv.yaml` for tools and versions the intended workflow needs. Flag
 potential kit needs for step 7 as unverified. Don't run project scripts or
-change the workspace to discover requirements.
+change the workspace to discover requirements. Do this read-only inspection
+even if a host prerequisite blocks creation.
 
 Prerequisite checks include:
 
@@ -114,7 +115,7 @@ Prerequisite checks include:
 A restricted agent shell can hide host devices or deny daemon access. Ask
 for a host-side check before diagnosing missing prerequisites or suggesting
 system changes. In a VM, check nested virtualization. If blocked, stop
-before installation and give the next safe step. Don't claim success.
+installation and creation, not planning. Continue to the handoff below.
 
 ### 2. Install only if absent (or repair only with consent)
 
@@ -302,12 +303,27 @@ Verify all of the following before declaring success:
 
 ### Handoff
 
-Keep it short: what works, what remains unverified, and the next action.
-Distinguish sandbox access, agent authentication and project readiness.
-Include the attach command or, if blocked, the exact next user step. Flag
-any kit follow-up without making it a prerequisite for sandbox creation.
-For a requested smoke test, include the named create, verify and cleanup
-commands if blocked.
+Keep the final answer short. Even when blocked, cover these points in the
+answer itself, not just in tool output:
+
+- **Status:** Report `authentication` (Docker sign-in) and
+  `global-network-policy` by ID and status, or mark them unchecked.
+  Explicitly say Docker sign-in and agent authentication are separate;
+  give the agent's status and the exact user-run login command if needed.
+  For Codex, `sbx secret set openai --oauth` is global-only; API keys are
+  global by default or scoped with `--sandbox <name>`. Storing a credential
+  does not grant network access; `sbx policy` controls egress.
+- **Workspace:** Give the actual unique name, absolute project path and why
+  the mode fits. For clones, include all four prerequisites and the fetch
+  command; warn that removal discards unfetched commits.
+- **Readiness:** Name the required tool/version and what you verified or
+  couldn't check. For a missing build tool, suggest a reusable kit as a
+  follow-up, not a prerequisite.
+- **Next step:** Give the attach command or, if blocked, the fix and the
+  exact `sbx create` command to use afterward. For a requested
+  smoke test, provide exact `sbx create`, `sbx ls --json`,
+  `sbx exec` and `sbx rm` commands if blocked. Use the same concrete name
+  and resolved path throughout, never placeholders.
 
 ### Troubleshooting by symptom
 
