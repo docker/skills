@@ -14,7 +14,8 @@ for distribution releases.
   onboarding skill that takes a developer from an existing project to a
   verified local `sbx` sandbox. It covers prerequisites, install handoff,
   Docker sign-in, one-time policy initialization, agent authentication,
-  bind-mount vs clone workspace choice, and end-to-end verification. The
+  workspace choice and project readiness checks. It flags missing tools
+  for kit follow-up without provisioning kits during onboarding. The
   adjacent sandbox skills now route first-time setup here. Includes an eval
   runbook, discovery cases, and static setup-safety checks.
 

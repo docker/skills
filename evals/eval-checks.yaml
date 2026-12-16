@@ -1772,20 +1772,26 @@
       asset_key: skill
       pattern: '^sbx exec my-project-claude sh -c .pwd && ls -la.$'
     - id: ss-p1-blocked-plan-still-complete
-      description: A virtualization blocker does not skip the create/verify plan
+      description: Blocked smoke tests still provide a create, verify and cleanup plan
       type: file_match
       asset_key: skill
-      pattern: 'Even when a blocker prevents creation, finish the plan for the user'
-    - id: ss-p1-final-checklist
-      description: Skill has one final-answer checklist covering blockers and required details
+      pattern: 'create, verify and cleanup\s+commands if blocked'
+    - id: ss-p1-project-fit
+      description: Identify project requirements early and verify tooling inside the sandbox
+      type: line_order
+      asset_key: skill
+      first_pattern: 'Check project fit early'
+      second_pattern: 'tool or runtime version .*inside the sandbox'
+    - id: ss-p1-kit-follow-up
+      description: Delegate tooling gaps without creating or applying kits during setup
       type: file_match
       asset_key: skill
-      pattern: 'Before ending: required final-answer checklist'
+      pattern: 'follow-up with `docker-sandboxes-kits`[\s\S]*create a kit or apply one during onboarding'
     - id: ss-p1-workspace-mode-section
-      description: Skill requires an explicit user-facing workspace comparison
+      description: Skill explains the workspace choice in context
       type: file_match
       asset_key: skill
-      pattern: 'The final answer must contain a short \*\*Workspace mode\*\* section'
+      pattern: 'contrast the modes and explain the choice'
     - id: ss-p1-no-policy-reset
       description: Skill never recommends a policy reset during setup
       type: file_must_not_match

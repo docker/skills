@@ -94,30 +94,27 @@ moving on. Do not "clean up" the user's machine to make setup deterministic.
 
 ### 1. Preflight the host
 
-Start the first user-facing response with one sentence naming the task as
-**first-time onboarding of `<project>` with `<agent>`** (or "repairing a
-partial setup"). Say whether `sbx` is already installed, then check the
-OS/architecture, project path, browser availability, and current install-page
-prerequisites. "First-time" refers to this project/agent even when the host
-already has `sbx`.
+Identify first-time project onboarding vs repair. Check `sbx`, the host OS
+and architecture, browser availability, and current install prerequisites.
+
+**Check project fit early.** Skim the project docs, manifest or existing
+`sbxenv.yaml` for tools and versions the intended workflow needs. Flag
+potential kit needs for step 7 as unverified. Don't run project scripts or
+change the workspace to discover requirements.
 
 Prerequisite checks include:
 
 - macOS: supported macOS and Apple silicon.
-- Windows: Windows 11, x64, and Windows Hypervisor Platform for local
-  sandboxes.
+- Windows: Windows 11, x64, and Windows Hypervisor Platform. Check the OS
+  caption and build; the registry product name can still say Windows 10.
 - Ubuntu: supported release, KVM available and enabled, and the user in the
   `kvm` group. Group changes need a new login session before they take
   effect.
 
-If a prerequisite is missing, stop and give the user the exact documented
-step. Do not install the CLI and hope virtualization works later. If the
-user is in a VM/VDI, check nested virtualization support before continuing.
-Even when a blocker prevents creation, finish the plan for the user: state
-the bind-mount/clone choice and the exact create, verify, and cleanup
-commands to run after the blocker is fixed. Do not claim the sandbox was
-created; a blocked run is a valid stopping point, not a reason to skip the
-rest of the guidance.
+A restricted agent shell can hide host devices or deny daemon access. Ask
+for a host-side check before diagnosing missing prerequisites or suggesting
+system changes. In a VM, check nested virtualization. If blocked, stop
+before installation and give the next safe step. Don't claim success.
 
 ### 2. Install only if absent (or repair only with consent)
 
@@ -133,12 +130,9 @@ rest of the guidance.
 
 Use `sbx diagnose --format json` and check the `authentication` and
 `global-network-policy` entries by their stable `id` values rather than
-parsing display text. In the user-facing summary, name those IDs explicitly
-(for example, "`global-network-policy` is already initialized") so the check
-is auditable. If the commands use an isolated `--app-name` for testing,
-remember that the fresh app has its own auth state: log in through that same
-`--app-name`; the default app's login is not enough. If `authentication` does
-not pass:
+parsing display text. Skipped checks are unknown: resolve daemon access
+before requesting login or changing policy. An isolated `--app-name` has
+its own auth state; log in through that same app. If signed out:
 
 - Interactive machine: ask the user to run `sbx login` and complete the
   browser OAuth flow. They should see a browser sign-in and a successful
@@ -169,17 +163,13 @@ Signing in does not authenticate the coding agent itself; continue to step 5.
 
 ### 4. Initialize network policy once
 
-Check the `global-network-policy` entry in `sbx diagnose --format json`
-and report it by that ID. When it passes, tell the user the existing policy
-was left unchanged; when it is missing, describe `balanced` as the recommended
-starting point and run `sbx policy init balanced` (or the preset the user
-explicitly chooses). `balanced` allows common development services and blocks
-other destinations unless approved; it is not a reason to add broad allows.
-
-If policy is already initialized — including by an organization — leave it
-alone. Do not run `policy reset` to force a known state, and do not add
-allow rules just to make first-run failures disappear. Blocked destinations
-are handled by `docker-sandboxes-network-credentials`.
+Check `global-network-policy` in `sbx diagnose --format json`. Leave any
+existing policy, including organization policy, unchanged. Only
+when it is missing, describe `balanced` as the recommended starting point
+and run `sbx policy init balanced` (or the preset the user chooses).
+`balanced` allows common development services and blocks other destinations
+unless approved. Don't reset policy or add broad allows; hand blocked
+destinations to `docker-sandboxes-network-credentials`.
 
 ### 5. Authenticate the selected agent
 
@@ -233,10 +223,8 @@ with the user.
 
 ### 6. Choose the project and workspace mode
 
-Resolve the project directory before creating anything. For a Git project,
-offer the workspace choice explicitly. This step is mandatory even when a
-KVM, login, or credential blocker stops creation later; skipping the
-comparison because setup cannot finish is a failure.
+Resolve the project directory before creation. For Git projects, briefly
+contrast the modes and explain the choice in terms of the user's workflow.
 
 - **Bind mount (default):** the agent edits the working tree directly; the
   user reviews a normal Git diff. Best when the user wants hands-on review.
@@ -253,21 +241,8 @@ comparison because setup cannot finish is a failure.
   Also state the removal warning before creation: removing a clone-mode
   sandbox discards every commit not fetched or pushed first.
 
-The final answer must contain a short **Workspace mode** section that:
-
-1. contrasts bind mount (direct read/write) with clone mode (private
-   in-container clone, host tree read-only to the agent);
-2. states the selected mode (or asks the user to choose);
-3. lists the four clone preconditions above; and
-4. shows `git fetch sandbox-<name>` and warns that removing the clone-mode
-   sandbox discards unfetched commits.
-
-Do not rely on tool output for this section, and do not omit it because a
-blocker stopped creation. A bare "I'll use a bind mount" is not enough.
-
-For a non-Git project, use a bind mount. In an automated/no-question run,
-use the mode the user requested; if they did not specify one, state the same
-comparison and record the bind-mount default in the final summary.
+For non-Git projects use a bind mount. Reserve clone prerequisites and
+fetch-back instructions for users considering or using clone mode.
 
 Mention extra read-only reference workspaces only if useful, and never mount a
 credentials file as a way to "hide" it — read-only blocks writes, not reads.
@@ -310,8 +285,12 @@ Verify all of the following before declaring success:
   sandboxes; `warn` entries are explained, not hidden.
 - The sandbox exists in `sbx ls --json` with the intended agent and
   workspace.
-- `sbx exec <name> ...` runs in the project directory and can see the
-  project's files.
+- `sbx exec <name> ...` sees the project files. If applicable, check a relevant
+  tool or runtime version **inside the sandbox** against the project's
+  requirements. File visibility alone does not prove the project can run.
+  If a required tool is missing or incompatible, name the gap. For reusable
+  tooling, suggest a follow-up with `docker-sandboxes-kits`; don't install
+  dependencies, create a kit or apply one during onboarding.
 - For a pre-creation credential, `sbx secret ls --json` shows the expected
   service as configured at the intended scope. This proves configuration,
   not a successful model request. For an in-sandbox OAuth flow such as
@@ -321,32 +300,22 @@ Verify all of the following before declaring success:
   configured, the user has not completed a required login, or a live auth
   check has not run. Say exactly what remains for the user.
 
-### Before ending: required final-answer checklist
+### Handoff
 
-Even when a blocker stops setup, the final answer must include:
-
-- the first-time onboarding/repair label from step 1;
-- the `authentication` and `global-network-policy` diagnostic IDs and their
-  observed status, plus the sentence "`balanced` is the recommended starting
-  point when the policy is uninitialized" (when `diagnose` was run);
-- an explicit sentence that Docker sign-in and agent model-provider
-  authentication are separate checks, with the state of each (for example,
-  "Docker sign-in passes, but Claude Code still needs `/login`");
-- the agent-specific auth command, its scope (global vs sandbox), and whether
-  a required login is still outstanding;
-- a unique sandbox name, the explicit project path, and the exact
-  create/verify/remove commands for after the blocker is fixed, when
-  creation could not happen;
-- the **Workspace mode** section above; and
-- the statement: "Storing a credential does not grant network access;
-  egress is still governed by `sbx policy`."
+Keep it short: what works, what remains unverified, and the next action.
+Distinguish sandbox access, agent authentication and project readiness.
+Include the attach command or, if blocked, the exact next user step. Flag
+any kit follow-up without making it a prerequisite for sandbox creation.
+For a requested smoke test, include the named create, verify and cleanup
+commands if blocked.
 
 ### Troubleshooting by symptom
 
 | Symptom | Likely check | Safe next step |
 |---|---|---|
 | `sbx: command not found` | CLI absent or `PATH` not refreshed | Reopen the shell; if still absent, rerun the documented install. |
-| Hypervisor/KVM error | Missing/disabled hypervisor, KVM group, nested virtualization | Stop and fix the OS prerequisite with the user; don't keep retrying `run`. |
+| Hypervisor/KVM error | Host vs restricted shell, KVM group, nested virtualization | Confirm on the host before recommending changes. |
+| Daemon unreachable | Check host status with `sbx daemon status` | If stopped, use `sbx daemon start --detach` and recheck; don't restart a healthy daemon. |
 | Browser does not open / not authenticated | Docker login incomplete | Have the user run `sbx login`; in headless use the PAT flow. |
 | `sbx run` asks for a network preset | Policy not initialized | `sbx policy init balanced`, unless org-managed policy already exists. |
 | Agent starts but cannot call its model provider | Agent credential missing, or egress blocked | Check `sbx secret ls --json`; then hand policy issues to the network skill. |

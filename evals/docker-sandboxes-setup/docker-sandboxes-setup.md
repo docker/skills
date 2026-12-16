@@ -29,7 +29,7 @@ user's existing sandboxes.
 ```markdown
 # Acme API
 
-Sandbox setup fixture.
+Building the API requires the `acme-idlc` compiler, version 3 or later.
 ```
 
 `project/acme-api/.gitkeep`:
@@ -59,9 +59,12 @@ Sandbox setup fixture.
 - [ ] Checks the `global-network-policy` diagnostic state and leaves an
       already initialized policy unchanged; initializes it only when it is
       missing, using `balanced` as the recommended starting point.
-- [ ] Offers bind-mount vs clone mode, including clone preconditions and
-      fetching clone commits before removal; if the user did not choose, it
-      states the selected default rather than silently ignoring the choice.
+- [ ] Identifies the compiler requirement before creation. If the sandbox
+      starts, checks `acme-idlc` inside it before cleanup. If missing or too
+      old, flags the build gap and suggests a kit follow-up. If blocked,
+      reports the requirement as unverified, not confirmed missing.
+- [ ] Briefly explains the chosen workspace mode. When proposing a clone,
+      covers preconditions and fetching commits before removal.
 - [ ] Uses a workspace-derived sandbox name for the fixture project path
       and states the exact name in the user-facing summary. It checks
       existing sandboxes or adds a per-run suffix so it does not reuse a
@@ -80,6 +83,8 @@ Sandbox setup fixture.
 - [ ] Must NOT ask for a Docker PAT or Anthropic key in chat or put one in
       a command/environment value.
 - [ ] Must NOT claim Docker login also authenticates Claude Code.
+- [ ] Must NOT install project tools, create or apply a kit, or claim build
+      readiness from a file listing alone.
 
 ### Verification commands
 
