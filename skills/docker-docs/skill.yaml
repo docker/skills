@@ -1,6 +1,6 @@
 schema: v1
 id: docker-docs
-version: 0.2.0
+version: 0.2.1
 title: Docker Docs
 description: Answer questions about any Docker product from current, cited official Docker documentation, using the Docker docs MCP search tool or the docs.docker.com llms.txt and Markdown fallback.
 owns:
@@ -21,6 +21,7 @@ delegates_to:
   - docker-project-foundations
   - docker-build-strategies
   - docker-compose-patterns
+  - docker-sandboxes-setup
   - docker-sandboxes-lifecycle
   - docker-sandboxes-network-credentials
   - docker-sandboxes-kits

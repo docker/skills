@@ -1,0 +1,6 @@
+interface:
+  display_name: 'Docker Sandboxes: Set Up a Project Sandbox'
+  short_description: Install or repair `sbx` and onboard a real project into a local sandbox, from prerequisites and sign-in through a verified first run.
+  default_prompt: Use this skill when a developer wants to set up Docker Sandboxes or "sandbox this project" end to end. Check existing state, guide human-only install/auth steps, initialize policy only if needed, choose workspace mode, and verify a real project sandbox.
+policy:
+  allow_implicit_invocation: true

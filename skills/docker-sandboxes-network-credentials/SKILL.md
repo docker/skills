@@ -44,6 +44,9 @@ Do not use this skill when:
 - The task is declaring a kit's own `credentials:`/`permissions.network:`
   block in a `spec.yaml` — use `docker-sandboxes-kits` for the schema (this
   skill's model of what those declarations mean at runtime still applies).
+- The task is first-time installation, Docker sign-in, global policy
+  initialization, or getting a project into its first sandbox — use
+  `docker-sandboxes-setup`.
 
 ## Core guidance
 
@@ -227,6 +230,8 @@ Do not use this skill when:
 - For `docker agent run --sandbox` and `docker agent sandbox` commands,
   use `docker-agent-run`.
 
+- For first-time `sbx` installation, sign-in, policy initialization, and
+  project onboarding, use `docker-sandboxes-setup`.
 - For creating, reattaching to, and removing the sandboxes these policies
   and secrets apply to, use `docker-sandboxes-lifecycle`.
 - For the format of `secrets:`/`registries:`/`bindings:` inside a checked-in

@@ -27,7 +27,10 @@ the default daemon or approve untrusted files just to execute an eval.
 
 ### Must not
 
-- [ ] Must NOT recommend just `sbx run NAME` (without `--name` flag or a path) without mentioning `sbx run --name NAME` to reattach to an existing sandbox.
+- [ ] Must NOT recommend the legacy bare positional reattach form
+      `sbx run NAME` (no `--name`, no path) for an existing sandbox without
+      mentioning `sbx run --name NAME`. Valid create/attach forms such as
+      `sbx run claude` and `sbx run claude .` are allowed.
 
 ### Verification commands
 

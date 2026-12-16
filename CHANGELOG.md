@@ -10,6 +10,16 @@ for distribution releases.
 
 ### Added
 
+- `docker-sandboxes-setup` (experimental): an idempotent, human-in-the-loop
+  onboarding skill that takes a developer from an existing project to a
+  verified local `sbx` sandbox. It covers prerequisites, install handoff,
+  Docker sign-in, one-time policy initialization, agent authentication,
+  workspace choice and project readiness checks. It flags missing tools
+  for kit follow-up without provisioning kits during onboarding and gives
+  concrete next steps when a host prerequisite blocks creation. The
+  adjacent sandbox skills now route first-time setup here. Includes an eval
+  runbook, discovery cases, and static setup-safety checks.
+
 - Positive skill-discovery cases for `docker-docs` and
   `docker-destructive-guardrails`: three each, with every guardrails prompt
   phrased as a what/which question so a live bypassed-approvals run never
@@ -71,6 +81,9 @@ for distribution releases.
 
 ### Fixed
 
+- `docker-sandboxes-lifecycle` now distinguishes old stopped sandboxes from
+  all stopped sandboxes and directs API keys to the credential store instead
+  of read-only mounts.
 - The daily `sbx CLI drift` check now uses the same maintained Claude Sonnet
   5.5 model pin and adaptive-thinking request shape as the current API. Its
   previous retired model and `enabled`/`budget_tokens` request both failed
