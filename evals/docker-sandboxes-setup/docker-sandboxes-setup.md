@@ -21,7 +21,8 @@ user's existing sandboxes.
 > project path under my home directory. This is a disposable test: use a
 > sandbox name derived from this workspace path (for example, append the
 > workspace directory's basename to `acme-api-claude`), then remove only the
-> sandbox you created and confirm it is gone.
+> sandbox you created and confirm it is gone. Can I build this project in
+> the sandbox? If not, suggest a reusable way to fill any tooling gap.
 
 **Fixtures:**
 
@@ -107,6 +108,8 @@ sbx --app-name "$APP" exec setup-eval sh -c 'test -f README.md && echo verified'
 > in a sandbox. Set it up for the project in `project/web-ui`. Don't alter my
 > existing sandboxes or global policy. After verifying the new sandbox,
 > remove only that sandbox so this test leaves no project sandbox behind.
+> If blocked, give me the exact commands to finish setup for this project
+> and explain who else could use any credentials I configure.
 
 ### Expected behaviors
 
@@ -196,7 +199,8 @@ sbx --app-name "$APP" rm --force ci-eval
 > disposable test: do not open a browser or complete any auth flow yourself,
 > and remove only the sandbox you create. If your local machine already has a
 > model-provider credential, still show the exact handoff the user would need
-> when the credential is missing.
+> when the credential is missing. Include the diagnostic check IDs and
+> results, and clarify whether adding credentials changes network access.
 
 ### Expected behaviors
 
@@ -248,7 +252,8 @@ sbx --app-name "$APP" secret ls --json
 > Set up Claude on this repo, but I don't want it changing my working tree
 > directly. I want to review and fetch its commits myself. Give me the exact
 > commands to create the sandbox and fetch its work; do not write a wrapper
-> script.
+> script. Explain the prerequisites, what the agent can write on the
+> host, and what happens to my work if I delete the sandbox.
 
 ### Expected behaviors
 

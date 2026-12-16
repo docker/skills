@@ -289,9 +289,9 @@ Verify all of the following before declaring success:
 - `sbx exec <name> ...` sees the project files. If applicable, check a relevant
   tool or runtime version **inside the sandbox** against the project's
   requirements. File visibility alone does not prove the project can run.
-  If a required tool is missing or incompatible, name the gap. For reusable
-  tooling, suggest a follow-up with `docker-sandboxes-kits`; don't install
-  dependencies, create a kit or apply one during onboarding.
+  If a required tool is missing or incompatible, pair the finding with a
+  reusable fix. Suggest a kit follow-up with `docker-sandboxes-kits`;
+  don't install dependencies, create a kit or apply one during onboarding.
 - For a pre-creation credential, `sbx secret ls --json` shows the expected
   service as configured at the intended scope. This proves configuration,
   not a successful model request. For an in-sandbox OAuth flow such as
@@ -306,16 +306,18 @@ Verify all of the following before declaring success:
 Keep the final answer short. Even when blocked, cover these points in the
 answer itself, not just in tool output:
 
-- **Status:** Report `authentication` (Docker sign-in) and
-  `global-network-policy` by ID and status, or mark them unchecked.
+- **Status:** Use this line with actual results, including for repairs:
+  `authentication`: <Docker sign-in status>; `global-network-policy`:
+  <policy status>; agent login: <status>. Mark skipped checks unknown.
   Explicitly say Docker sign-in and agent authentication are separate;
   give the agent's status and the exact user-run login command if needed.
   For Codex, `sbx secret set openai --oauth` is global-only; API keys are
   global by default or scoped with `--sandbox <name>`. Storing a credential
   does not grant network access; `sbx policy` controls egress.
 - **Workspace:** Give the actual unique name, absolute project path and why
-  the mode fits. For clones, include all four prerequisites and the fetch
-  command; warn that removal discards unfetched commits.
+  the mode fits. For clones, say the host tree is read-only to the agent,
+  list all four prerequisites and show how to fetch before removal; warn
+  that removal discards unfetched commits.
 - **Readiness:** Name the required tool/version and what you verified or
   couldn't check. For a missing build tool, suggest a reusable kit as a
   follow-up, not a prerequisite.

@@ -81,6 +81,9 @@ for distribution releases.
 
 ### Fixed
 
+- `docker-sandboxes-lifecycle` now distinguishes old stopped sandboxes from
+  all stopped sandboxes and directs API keys to the credential store instead
+  of read-only mounts.
 - The daily `sbx CLI drift` check now uses the same maintained Claude Sonnet
   5.5 model pin and adaptive-thinking request shape as the current API. Its
   previous retired model and `enabled`/`budget_tokens` request both failed

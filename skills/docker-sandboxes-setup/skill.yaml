@@ -1,6 +1,6 @@
 schema: v1
 id: docker-sandboxes-setup
-version: 0.2.1
+version: 0.2.2
 title: 'Docker Sandboxes: Set Up a Project Sandbox'
 description: Install or repair `sbx` and onboard a real project into a local sandbox; prerequisite checks, sign-in, policy init, agent auth, workspace choice, and end-to-end verification.
 owns:

@@ -152,8 +152,8 @@ Do not use this skill when:
   ```
   **Never mount a secrets/credentials file this way** (`:ro` or otherwise) —
   a read-only mount still lets the sandbox (and, through it, the proxy-less
-  agent process) read the secret in the clear. Use the credential store
-  instead; see `docker-sandboxes-network-credentials`.
+  agent process) read the secret in the clear. Direct the user to
+  `sbx secret set <service>` instead; see `docker-sandboxes-network-credentials`.
 
 ### Reattaching, stopping, and removing
 
@@ -176,7 +176,9 @@ Do not use this skill when:
   commits are gone. Always preview with `--dry-run` first and read the
   clone-commit warning it prints before removing for real; do not pass
   `--force` as a default.
-  - **Use `--filter until=VALUE`**, not the removed `since=` spelling. `VALUE`
+  - For old sandboxes, apply the same age filter to preview and removal;
+    unfiltered prune also removes recently stopped sandboxes.
+    **Use `--filter until=VALUE`**, not the removed `since=` spelling. `VALUE`
     may be an RFC 3339 timestamp, a Unix timestamp, or a Go duration
     relative to now (e.g. `until=168h` keeps anything stopped within the
     last week — i.e. prunes what stopped *before* that point).
