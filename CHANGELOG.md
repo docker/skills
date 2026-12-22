@@ -63,24 +63,13 @@ for distribution releases.
 - The plugin now registers the remote Docker docs MCP server
   (`https://ai-backend-service.docker.com/mcp`) for Claude Code, Codex, Cursor,
   GitHub Copilot CLI, and Gemini CLI installations.
-- A daily, manually triggerable `sbx CLI drift` workflow checks the Docker
-  Sandboxes skills and the public Docker Sandboxes docs against the `--help` of
-  the latest `sbx` release, using an LLM through the Docker AI Gateway. It logs
-  each incoherence and fails when any is found; hidden commands and flags, and
-  findings whose quotes are not in the sources, are logged but ignored.
 
 ### Fixed
 
-- The daily `sbx CLI drift` check now uses the same maintained Claude Sonnet
-  5.5 model pin and adaptive-thinking request shape as the current API. Its
-  previous retired model and `enabled`/`budget_tokens` request both failed
-  before any skill or docs page was checked. A fail-fast connectivity probe
-  now turns a future model/API-contract break into one actionable error
-  instead of a batch of unchecked pages.
 - `docker-sandboxes-lifecycle` 0.1.3,
   `docker-sandboxes-network-credentials` 0.2.2,
   `docker-destructive-guardrails` 0.1.1, and `docker-sandboxes-kits` 1.0.9
-  correct the drift the repaired check found against sbx v0.56.0: `sbx rm`
+  correct their drift against sbx v0.56.0: `sbx rm`
   removes the Git remote it added, direct network connections also check CIDR
   rules for the resolved IP, `sbx policy reset` restarts the daemon
   immediately while stopping running sandboxes, and v3 kit publishing uses
@@ -89,8 +78,7 @@ for distribution releases.
   v0.56.0, instead of the retired 0.50.1 pin in each agent job. The
   `docker-sandboxes-lifecycle` skill is aligned with that CLI: current
   built-in agent names, `--detach`, `sbx port publish/ls/unpublish`, the
-  supported `sbx exec` flags, and `sbx prune --filter until=...`. The
-  daily drift check and automated stable-pin upgrades remain separate.
+  supported `sbx exec` flags, and `sbx prune --filter until=...`.
 - `docker-build-strategies` 0.1.5: the verification runbook's `ARG`/`ENV`
   credential checks print only line numbers, and the built-image backstop counts
   credential-like assignments in `docker history` instead of printing every
